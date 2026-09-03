@@ -1,0 +1,166 @@
+import React, { useState, useEffect } from 'react';
+import { ShoppingBag, Menu as MenuIcon, X } from 'lucide-react';
+import { useCart } from '../context/CartContext';
+import styles from './Header.module.css';
+
+export const Header: React.FC = () => {
+  const { totalItems, openDrawer } = useCart();
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+
+      window.requestAnimationFrame(() => {
+        const nextScrollY = window.scrollY;
+        setScrolled(nextScrollY > 20);
+        setHidden(!mobileOpen && nextScrollY > 180 && nextScrollY > lastScrollY + 2);
+        lastScrollY = nextScrollY;
+        ticking = false;
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [mobileOpen]);
+
+  const toggleMobileMenu = () => {
+    setHidden(false);
+    setMobileOpen(previous => !previous);
+  };
+
+  return (
+    <header
+      data-motion-header
+      data-menu-open={mobileOpen}
+      className={`${styles.header} ${scrolled ? styles.headerScrolled : ''} ${
+        hidden ? styles.headerHidden : ''
+      }`}
+    >
+      <div className={`page-shell ${styles.navContainer}`}>
+        <a href="#hero" className={styles.brand} aria-label="Salgados Jack Página Inicial">
+          <div className={styles.logoWrapper}>
+            <img src="/assets/logo.jpg" alt="Mascotes Salgados Jack" className={styles.logoImg} />
+          </div>
+          <div className={styles.brandText}>
+            <span className={styles.brandName}>
+              Salgados <span>Jack</span>
+            </span>
+            <span className={styles.brandTag}>Artesanal &bull; Frito na Hora</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navegação Principal">
+          <ul className={styles.navLinks}>
+            <li>
+              <a href="#cardapio" className={styles.navLink}>
+                Cardápio
+              </a>
+            </li>
+            <li>
+              <a href="#cozinha" className={styles.navLink}>
+                Nossa Cozinha
+              </a>
+            </li>
+            <li>
+              <a href="#diferenciais" className={styles.navLink}>
+                Diferenciais
+              </a>
+            </li>
+            <li>
+              <a href="#contato" className={styles.navLink}>
+                Contato
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div className={styles.actions}>
+          <button
+            onClick={openDrawer}
+            className={styles.cartPill}
+            aria-label={`Abrir sacola com ${totalItems} itens`}
+            data-magnetic
+          >
+            <span className={styles.cartPillInner} data-magnetic-inner>
+              <ShoppingBag size={18} strokeWidth={2.4} />
+              <span className={styles.cartLabel}>Pedido</span>
+              {totalItems > 0 && <span className={styles.badgeCount}>{totalItems}</span>}
+            </span>
+          </button>
+
+          <button
+            className={styles.mobileMenuBtn}
+            onClick={toggleMobileMenu}
+            aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={24} /> : <MenuIcon size={24} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu Dropdown */}
+      <div
+        className={`${styles.mobileOverlay} ${mobileOpen ? styles.mobileOverlayOpen : ''}`}
+        aria-hidden={!mobileOpen}
+      >
+        <ul className={styles.mobileLinksList}>
+          <li>
+            <a
+              href="#cardapio"
+              className={styles.mobileLink}
+              onClick={() => setMobileOpen(false)}
+            >
+              Cardápio
+            </a>
+          </li>
+          <li>
+            <a
+              href="#cozinha"
+              className={styles.mobileLink}
+              onClick={() => setMobileOpen(false)}
+            >
+              Nossa Cozinha
+            </a>
+          </li>
+          <li>
+            <a
+              href="#diferenciais"
+              className={styles.mobileLink}
+              onClick={() => setMobileOpen(false)}
+            >
+              Diferenciais
+            </a>
+          </li>
+          <li>
+            <a
+              href="#contato"
+              className={styles.mobileLink}
+              onClick={() => setMobileOpen(false)}
+            >
+              Contato
+            </a>
+          </li>
+        </ul>
+      </div>
+    </header>
+  );
+};

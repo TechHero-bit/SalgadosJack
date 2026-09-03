@@ -1,0 +1,387 @@
+.heroSection {
+  min-height: 100vh;
+  padding-top: 130px;
+  padding-bottom: var(--space-8);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 25% 45%, rgba(245, 158, 11, 0.12) 0%, transparent 60%);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+/* Visual Column */
+.visualCol {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  will-change: transform;
+  perspective: 1200px;
+  min-width: 0;
+}
+
+.orbitRing {
+  position: absolute;
+  width: min(50vw, 730px);
+  aspect-ratio: 1;
+  z-index: 0;
+  border: 1px solid rgba(245, 158, 11, 0.11);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: orbitSpin 24s linear infinite;
+}
+
+.orbitRing::before,
+.orbitRing::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.75);
+}
+
+.orbitRing::before {
+  top: 13%;
+  left: 18%;
+}
+
+.orbitRing::after {
+  right: 9%;
+  bottom: 24%;
+  width: 4px;
+  height: 4px;
+  opacity: 0.65;
+}
+
+@keyframes orbitSpin {
+  to { transform: rotate(360deg); }
+}
+
+.imageAura {
+  position: absolute;
+  width: 110%;
+  height: 110%;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, rgba(197, 34, 31, 0.12) 45%, transparent 75%);
+  filter: blur(40px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.heroImageContainer {
+  position: relative;
+  z-index: 2;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+  border: 1px solid var(--border-medium);
+  background: #08080a;
+  width: min(47vw, 700px);
+  max-width: none;
+  transform-style: preserve-3d;
+  transition:
+    border-color var(--transition-normal),
+    box-shadow var(--transition-smooth);
+  will-change: transform;
+}
+
+.heroImageContainer:hover {
+  border-color: var(--border-gold);
+  box-shadow:
+    0 32px 75px rgba(0, 0, 0, 0.88),
+    0 0 42px rgba(245, 158, 11, 0.12);
+}
+
+.heroImage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.01);
+  transition: transform 0.6s var(--ease-out-quint);
+}
+
+.heroImageContainer:hover .heroImage {
+  transform: scale(1.055) translate3d(3px, -2px, 0);
+}
+
+.imageSheen {
+  position: absolute;
+  inset: -20% auto -20% -45%;
+  z-index: 2;
+  width: 28%;
+  pointer-events: none;
+  opacity: 0;
+  transform: skewX(-18deg) translateX(-180%);
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 138, 0.16), transparent);
+  animation: imageSheen 7s 1.4s var(--ease-emphasized) infinite;
+}
+
+@keyframes imageSheen {
+  0%, 68% {
+    opacity: 0;
+    transform: skewX(-18deg) translateX(-180%);
+  }
+  74% { opacity: 0.75; }
+  88%, 100% {
+    opacity: 0;
+    transform: skewX(-18deg) translateX(700%);
+  }
+}
+
+.steamingBadge {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: 3;
+  background: rgba(14, 14, 18, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-full);
+  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-gold-light);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  animation: badgeFloat 4.5s var(--ease-in-out) infinite;
+}
+
+@keyframes badgeFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+.steamingDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* Text Content Column */
+.contentCol {
+  position: relative;
+  z-index: 2;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 1rem;
+}
+
+.eyebrow::after {
+  content: '';
+  width: 40px;
+  height: 2px;
+  background: var(--accent-gold);
+}
+
+.mainTitle {
+  font-size: var(--text-hero);
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+
+.titleLineWhite {
+  display: block;
+  color: #ffffff;
+  will-change: transform, opacity, clip-path;
+}
+
+.titleLineGold {
+  display: block;
+  color: var(--accent-gold);
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #ea580c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  will-change: transform, opacity, clip-path;
+}
+
+.description {
+  font-size: var(--text-lg);
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 48ch;
+  margin-bottom: 2.2rem;
+}
+
+.ctaGroup {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.primaryCta {
+  background: var(--accent-crimson);
+  color: #ffffff;
+  padding: 1rem 2rem;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 25px rgba(197, 34, 31, 0.4);
+  transition:
+    background-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.ctaInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.primaryCta:hover {
+  background: var(--accent-crimson-hover);
+  box-shadow: var(--shadow-crimson-glow);
+}
+
+.primaryCta svg,
+.whatsappCta svg {
+  transition: transform var(--transition-normal);
+}
+
+.primaryCta:hover svg {
+  transform: translate(3px, 3px);
+}
+
+.whatsappCta:hover svg {
+  transform: rotate(-7deg) scale(1.06);
+}
+
+.primaryCta:active .ctaInner,
+.whatsappCta:active {
+  transform: scale(0.975);
+}
+
+.whatsappCta {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-medium);
+  color: var(--text-primary);
+  padding: 1rem 1.75rem;
+  font-size: 0.95rem;
+  backdrop-filter: blur(10px);
+}
+
+.whatsappCta:hover {
+  background: rgba(37, 211, 102, 0.12);
+  border-color: rgba(37, 211, 102, 0.4);
+  color: #25d366;
+}
+
+/* Trust Metric Badges */
+.metricsBar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.metricItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.metricValue {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--accent-gold-light);
+  line-height: 1.2;
+}
+
+.metricLabel {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 960px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+    text-align: left;
+    gap: 3rem;
+  }
+
+  .heroSection {
+    padding-top: 110px;
+  }
+
+  .visualCol {
+    order: 2;
+  }
+
+  .heroImageContainer {
+    width: min(100%, 720px);
+  }
+
+  .orbitRing {
+    width: min(92vw, 760px);
+  }
+
+  .contentCol {
+    order: 1;
+  }
+
+  .metricsBar {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .mainTitle {
+    font-size: clamp(2.35rem, 11.7vw, 3rem);
+    letter-spacing: -0.035em;
+  }
+
+  .description {
+    font-size: 1rem;
+  }
+
+  .ctaGroup {
+    gap: 0.75rem;
+  }
+
+  .primaryCta,
+  .whatsappCta {
+    padding: 0.9rem 1.35rem;
+  }
+
+  .orbitRing {
+    width: 105vw;
+    opacity: 0.65;
+  }
+}

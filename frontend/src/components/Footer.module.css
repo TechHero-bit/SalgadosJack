@@ -1,0 +1,223 @@
+.footer {
+  background: #050507;
+  border-top: 1px solid var(--border-medium);
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-6);
+  position: relative;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding-bottom: var(--space-7);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.footerLogoFrame {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange));
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+}
+
+.footerLogoImg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #08080a;
+}
+
+.brandTitles {
+  display: flex;
+  flex-direction: column;
+}
+
+.brandTagline {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.brandMainTitle {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.orderBtn {
+  background: var(--accent-crimson);
+  color: #ffffff;
+  padding: 0.95rem 2.2rem;
+  font-size: 0.92rem;
+  box-shadow: 0 4px 20px rgba(197, 34, 31, 0.4);
+  transition:
+    background-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.orderBtnInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.orderBtn:hover {
+  background: var(--accent-crimson-hover);
+  box-shadow: var(--shadow-crimson-glow);
+}
+
+.orderBtn:hover svg {
+  transform: rotate(-7deg) scale(1.05);
+}
+
+.orderBtn svg,
+.iconBox svg {
+  transition: transform var(--transition-smooth);
+}
+
+.orderBtn:active .orderBtnInner {
+  transform: scale(0.97);
+}
+
+/* Info Columns Grid */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+  padding-block: var(--space-7);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.infoCol {
+  display: flex;
+  gap: 1rem;
+}
+
+.infoCol:hover .iconBox svg {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.iconBox {
+  color: var(--accent-gold);
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.infoContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.infoTitle {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin-bottom: 0.35rem;
+}
+
+.infoDesc {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.infoLink {
+  color: var(--accent-gold);
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: color var(--transition-fast);
+  position: relative;
+  width: fit-content;
+}
+
+.infoLink::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--transition-normal);
+}
+
+.infoLink:hover {
+  color: var(--accent-gold-light);
+}
+
+.infoLink:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Bottom Copyright Bar */
+.bottomBar {
+  padding-top: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.designedWith {
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+}
+
+.designedWith span {
+  color: var(--accent-gold);
+}
+
+.designedWith svg {
+  transition: transform var(--transition-normal);
+}
+
+.designedWith:hover svg {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 860px) {
+  .topRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+
+  .bottomBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

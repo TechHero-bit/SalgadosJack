@@ -1,0 +1,113 @@
+.reviewsSection {
+  background: var(--bg-surface-1);
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+.reviewsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+}
+
+.reviewCard {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform var(--transition-smooth),
+    border-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  --glow-opacity: 0;
+}
+
+.reviewCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--glow-opacity);
+  background: radial-gradient(
+    280px circle at var(--pointer-x) var(--pointer-y),
+    rgba(245, 158, 11, 0.1),
+    transparent 66%
+  );
+  transition: opacity var(--transition-normal);
+}
+
+.reviewCard > * {
+  position: relative;
+  z-index: 1;
+}
+
+.reviewCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-medium);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+}
+
+.starsRow {
+  display: flex;
+  gap: 0.25rem;
+  color: var(--accent-gold);
+  margin-bottom: 1.25rem;
+}
+
+.starsRow svg {
+  transition: transform var(--transition-smooth);
+}
+
+.reviewCard:hover .starsRow svg {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.reviewCard:hover .starsRow svg:nth-child(2) { transition-delay: 25ms; }
+.reviewCard:hover .starsRow svg:nth-child(3) { transition-delay: 50ms; }
+.reviewCard:hover .starsRow svg:nth-child(4) { transition-delay: 75ms; }
+.reviewCard:hover .starsRow svg:nth-child(5) { transition-delay: 100ms; }
+
+.quoteText {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin-bottom: 1.5rem;
+  flex-grow: 1;
+  font-style: italic;
+}
+
+.clientMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.clientName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.clientOccasion {
+  font-size: 0.75rem;
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .reviewsGrid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}

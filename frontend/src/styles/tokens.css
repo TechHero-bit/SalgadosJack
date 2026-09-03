@@ -1,0 +1,93 @@
+:root {
+  /* Surface Layers (Deep Dark Palette) */
+  --bg-canvas: #08080a;
+  --bg-surface-1: #101014;
+  --bg-surface-2: #16161c;
+  --bg-surface-3: #202028;
+  --bg-card: rgba(22, 22, 28, 0.85);
+  --bg-glass: rgba(16, 16, 20, 0.75);
+  --bg-glass-heavy: rgba(10, 10, 13, 0.92);
+
+  /* Borders & Dividers */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-gold: rgba(245, 158, 11, 0.35);
+
+  /* Typography Colors */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8492a6;
+  --text-inverse: #08080a;
+
+  /* Brand Accents - The Golden Standard */
+  --accent-gold: #f59e0b;
+  --accent-gold-light: #fbbf24;
+  --accent-gold-dark: #d97706;
+  --accent-gold-rgb: 245, 158, 11;
+  
+  --accent-crimson: #c5221f;
+  --accent-crimson-hover: #b01c19;
+  --accent-crimson-rgb: 197, 34, 31;
+
+  --accent-orange: #f97316;
+  --accent-emerald: #10b981;
+
+  /* Shadows & Ambient Glows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.75);
+  --shadow-gold-glow: 0 0 28px rgba(245, 158, 11, 0.22);
+  --shadow-crimson-glow: 0 0 24px rgba(197, 34, 31, 0.3);
+
+  /* Typography Scale */
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --text-xs: clamp(0.7rem, 0.75vw, 0.8rem);
+  --text-sm: clamp(0.82rem, 0.85vw, 0.9rem);
+  --text-base: clamp(0.95rem, 1vw, 1.05rem);
+  --text-lg: clamp(1.1rem, 1.2vw, 1.25rem);
+  --text-xl: clamp(1.3rem, 1.5vw, 1.6rem);
+  --text-2xl: clamp(1.75rem, 2.2vw, 2.3rem);
+  --text-3xl: clamp(2.2rem, 3vw, 3.2rem);
+  --text-4xl: clamp(2.8rem, 4.5vw, 4.4rem);
+  --text-hero: clamp(3.2rem, 5.5vw, 5.2rem);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+  --space-section: clamp(4.5rem, 9vw, 8.5rem);
+
+  /* Layout */
+  --content-max: 82rem;
+  --gutter: clamp(1rem, 3.5vw, 2.5rem);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Motion Timing & Easings */
+  --motion-fast: 180ms;
+  --motion-normal: 320ms;
+  --motion-slow: 680ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-quint: var(--ease-emphasized);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --distance-small: 8px;
+  --distance-medium: 24px;
+  --distance-large: 48px;
+  --transition-fast: var(--motion-fast) var(--ease-emphasized);
+  --transition-normal: var(--motion-normal) var(--ease-emphasized);
+  --transition-smooth: var(--motion-slow) var(--ease-emphasized);
+}
