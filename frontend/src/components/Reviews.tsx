@@ -1,61 +1,110 @@
-import React from 'react';
-import { Star } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Play } from 'lucide-react';
 import styles from './Reviews.module.css';
 
-const REVIEWS_DATA = [
+// Depoimentos reais gravados por clientes provando os salgados da Jack.
+// Vídeos convertidos para H.264 720p; legendas transcritas do áudio original.
+const VIDEO_REVIEWS = [
   {
-    id: 1,
-    name: 'Mariana Fernandes',
-    occasion: 'Aniversário de 30 Anos',
-    text: 'A coxinha chegou pelando de quente e inacreditavelmente crocante! Todo mundo na festa perguntou de onde eram os salgados. O recheio de frango com tempero marcante foi o ponto alto.'
+    id: 'depoimento-1',
+    src: '/assets/depoimentos/depoimento-1.mp4',
+    poster: '/assets/depoimentos/depoimento-1.jpg',
+    captions: '/assets/depoimentos/depoimento-1.vtt',
+    quote: 'Aprovado, aprovadíssimo! Muito bom.',
+    duration: '0:07'
   },
   {
-    id: 2,
-    name: 'Rodrigo Alcantara',
-    occasion: 'Coffee Break Corporativo',
-    text: 'Pedimos a Caixa Festa com 100 unidades para um evento de final de ano na empresa. Entrega pontualíssima, embalagem impecável e os kibes com hortelã estavam perfeitos.'
+    id: 'depoimento-2',
+    src: '/assets/depoimentos/depoimento-2.mp4',
+    poster: '/assets/depoimentos/depoimento-2.jpg',
+    captions: '/assets/depoimentos/depoimento-2.vtt',
+    quote: 'Crocante por fora, macio por dentro, bem recheado. Nota 10!',
+    duration: '0:13'
   },
   {
-    id: 3,
-    name: 'Camila & Lucas',
-    occasion: 'Chá de Bebê',
-    text: 'A empada amanteigada derrete na boca e o brigadeiro gourmet com confeitos belgas surpreendeu todo mundo! É nítido que é tudo feito artesanalmente com ingredientes de primeira.'
+    id: 'depoimento-3',
+    src: '/assets/depoimentos/depoimento-3.mp4',
+    poster: '/assets/depoimentos/depoimento-3.jpg',
+    captions: '/assets/depoimentos/depoimento-3.vtt',
+    quote: 'Sensacional! Imagina você assistindo um filminho, um salgadinho de calabresa… Nota 10!',
+    duration: '0:20'
   }
 ];
 
 export const Reviews: React.FC = () => {
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const [startedIds, setStartedIds] = useState<Set<string>>(new Set());
+
+  // Only one testimonial plays at a time
+  const pauseOthers = (id: string) => {
+    Object.entries(videoRefs.current).forEach(([otherId, video]) => {
+      if (otherId !== id && video && !video.paused) video.pause();
+    });
+  };
+
+  const playVideo = (id: string) => {
+    const video = videoRefs.current[id];
+    if (!video) return;
+    setStartedIds(prev => new Set(prev).add(id));
+    void video.play();
+  };
+
   return (
-    <section className={`section-pad ${styles.reviewsSection}`}>
+    <section id="depoimentos" className={`section-pad ${styles.reviewsSection}`}>
       <div className="page-shell">
         <div className="section-header" style={{ textAlign: 'center' }} data-motion-section>
           <span className="section-tag" style={{ justifyContent: 'center' }}>
-            Experiência Comprovada
+            Depoimentos Reais
           </span>
           <h2 className="section-title">
             Quem Provou, <span className="text-gold">Recomenda.</span>
           </h2>
           <p className="section-subtitle" style={{ marginInline: 'auto' }}>
-            A satisfação dos nossos clientes é o nosso maior padrão de qualidade.
+            Sem roteiro: clientes provando nossos salgados e contando o que acharam.
           </p>
         </div>
 
         <div className={styles.reviewsGrid} data-motion-list>
-          {REVIEWS_DATA.map(review => (
-            <div key={review.id} className={styles.reviewCard} data-motion-item data-cursor-card>
-              <div className={styles.starsRow} aria-label="5 estrelas">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={18} fill="var(--accent-gold)" color="var(--accent-gold)" />
-                ))}
-              </div>
+          {VIDEO_REVIEWS.map(review => {
+            const started = startedIds.has(review.id);
+            return (
+              <figure key={review.id} className={styles.reviewCard} data-motion-item data-cursor-card>
+                <div className={styles.videoFrame}>
+                  <video
+                    ref={el => {
+                      videoRefs.current[review.id] = el;
+                    }}
+                    className={styles.video}
+                    src={review.src}
+                    poster={review.poster}
+                    preload="none"
+                    playsInline
+                    controls={started}
+                    onPlay={() => pauseOthers(review.id)}
+                    aria-label={`Depoimento em vídeo de cliente: ${review.quote}`}
+                  >
+                    <track kind="captions" src={review.captions} srcLang="pt" label="Português" default />
+                  </video>
 
-              <p className={styles.quoteText}>"{review.text}"</p>
+                  {!started && (
+                    <button
+                      type="button"
+                      className={styles.playOverlay}
+                      onClick={() => playVideo(review.id)}
+                      aria-label="Assistir depoimento"
+                    >
+                      <span className={styles.playButton}>
+                        <Play size={26} fill="currentColor" strokeWidth={0} />
+                      </span>
+                      <span className={styles.durationPill}>{review.duration}</span>
+                    </button>
+                  )}
+                </div>
 
-              <div className={styles.clientMeta}>
-                <span className={styles.clientName}>{review.name}</span>
-                <span className={styles.clientOccasion}>{review.occasion}</span>
-              </div>
-            </div>
-          ))}
+                <figcaption className={styles.quoteText}>“{review.quote}”</figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
     </section>

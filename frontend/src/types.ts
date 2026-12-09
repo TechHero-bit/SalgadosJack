@@ -1,13 +1,15 @@
-export type ProductCategory = 'todos' | 'fritos' | 'assados' | 'doces' | 'especiais';
+export type ProductCategory = 'todos' | 'classicos' | 'pasteis' | 'churros';
 
 export interface Product {
   id: string;
   name: string;
-  category: 'fritos' | 'assados' | 'doces' | 'especiais';
+  category: Exclude<ProductCategory, 'todos'>;
   categoryLabel: string;
   price: number;
   description: string;
   image: string;
+  /** Vídeo vertical (9:16) opcional para o Reels; sem ele, a foto ganha zoom animado. */
+  video?: string;
   badge?: string;
   isSpecial?: boolean;
   unit?: string;

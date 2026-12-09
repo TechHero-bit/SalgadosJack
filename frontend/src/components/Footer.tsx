@@ -68,11 +68,11 @@ export const Footer: React.FC = () => {
             <div className={styles.infoContent}>
               <h4 className={styles.infoTitle}>Atendimento Local</h4>
               <p className={styles.infoDesc}>
-                Consulte a região de entrega e disponibilidade para o seu endereço ou retire
-                quentinho no nosso balcão.
+                Rua Dark de Mattos, 52 — Higienópolis. Consulte a região de entrega para o seu
+                endereço ou retire quentinho no nosso balcão.
               </p>
               <a
-                href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Gostaria%20de%20consultar%20a%20regi%C3%A3o%20de%20entrega"
+                href="https://wa.me/5521977907589?text=Ol%C3%A1!%20Gostaria%20de%20consultar%20a%20regi%C3%A3o%20de%20entrega"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.infoLink}
@@ -92,12 +92,12 @@ export const Footer: React.FC = () => {
                 Acompanhe bastidores da produção, novos sabores da semana e promoções exclusivas.
               </p>
               <a
-                href="https://instagram.com"
+                href="https://instagram.com/salgadosedocesjack"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.infoLink}
               >
-                @salgadosjack &rarr;
+                @salgadosedocesjack &rarr;
               </a>
             </div>
           </div>
@@ -112,7 +112,7 @@ export const Footer: React.FC = () => {
                 Terça a Domingo: 10h às 22h. Encomendas para festas com agendamento prévio.
               </p>
               <a
-                href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Gostaria%20de%20saber%20sobre%20hor%C3%A1rios%20e%20encomendas"
+                href="https://wa.me/5521977907589?text=Ol%C3%A1!%20Gostaria%20de%20saber%20sobre%20hor%C3%A1rios%20e%20encomendas"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.infoLink}
