@@ -29,3 +29,7 @@ dist-ssr
 !.env.example
 
 GEMINI.md
+
+# Python
+__pycache__/
+*.pyc

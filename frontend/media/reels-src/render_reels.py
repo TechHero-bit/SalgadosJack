@@ -9,6 +9,7 @@ a partir do BRIEF-cenas-mesa.md:
     media/reels-src/cena/<id>-cena.png    cena completa (prato na mesa do bar/festa)
     media/reels-src/cena/<id>-fundo.png   a mesma cena sem o prato
     media/reels-src/cena/<id>-prato.png   só o prato, com fundo transparente
+Produtos com pasta media/reels-src/cinematico/<id>/ usam render_cinematic.py.
 Saída:
     public/assets/reels/<id>.mp4          H.264, 720x1280, 30 fps, sem áudio
 
@@ -303,17 +304,28 @@ def vignette() -> np.ndarray:
 # ---------------------------------------------------------------- render
 
 
-def encoder(out: Path) -> subprocess.Popen:
+def encoder(out: Path, crf: int = 23) -> subprocess.Popen:
+    # RGB -> YUV com a matriz BT.709 e as tags de cor, para o navegador não deslocar os tons
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-        "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-profile:v", "high",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(out),
+        # setparams grava as tags no próprio quadro; só -color_trc/-color_primaries saíam "unknown"
+        "-vf", "scale=out_color_matrix=bt709:out_range=tv,"
+               "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv",
+        "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-profile:v", "high",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", "-an", str(out),
     ]
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
 def render_product(pid: str, image_rel: str) -> Path:
+    # produtos com versão cinematográfica (media/reels-src/cinematico/<id>/) usam aquele roteiro
+    import render_cinematic
+
+    if render_cinematic.has_cinematic(pid):
+        return render_cinematic.render(pid)
+
     cena_p, fundo_p, prato_p = (SCENE_DIR / f"{pid}-{n}.png" for n in ("cena", "fundo", "prato"))
     layered = fundo_p.exists() and prato_p.exists()
     seed = sum(map(ord, pid))
