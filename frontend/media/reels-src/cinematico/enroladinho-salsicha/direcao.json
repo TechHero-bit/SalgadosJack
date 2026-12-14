@@ -1,0 +1,19 @@
+{
+  "nota": "Festa infantil clara. Pouco contraste e pouco grão; as luzinhas coloridas do fundo já dão a cor, então as luzes de lente ficam fracas.",
+  "contrast": 0.16,
+  "sat": 1.09,
+  "shadow_tint": [
+    -0.002,
+    0.002,
+    0.008
+  ],
+  "highlight_tint": [
+    0.014,
+    0.008,
+    -0.01
+  ],
+  "bloom_gain": 0.24,
+  "grain": 1.8,
+  "orbs": 0.5,
+  "spin": -1
+}

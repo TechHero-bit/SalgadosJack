@@ -1,0 +1,12 @@
+{
+  "nota": "Cozinha rústica à noite, luz âmbar de pendente. Protege o branco cremoso do queijo: menos saturação e brilho menos amarelo.",
+  "contrast": 0.24,
+  "sat": 1.03,
+  "highlight_tint": [
+    0.016,
+    0.008,
+    -0.012
+  ],
+  "orbs": 0.6,
+  "spin": -1
+}

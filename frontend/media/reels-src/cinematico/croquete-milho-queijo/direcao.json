@@ -1,0 +1,17 @@
+{
+  "nota": "Fim de tarde dourado no interior. Contraste mais macio, brilhos quentes e difusos; o amarelo do milho não pode virar laranja.",
+  "contrast": 0.18,
+  "sat": 1.05,
+  "shadow_tint": [
+    0.0,
+    0.004,
+    0.01
+  ],
+  "highlight_tint": [
+    0.026,
+    0.016,
+    -0.022
+  ],
+  "bloom_gain": 0.36,
+  "orbs": 0.7
+}

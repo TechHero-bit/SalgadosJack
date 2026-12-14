@@ -1,0 +1,15 @@
+{
+  "nota": "Fim de tarde mediterrâneo, tons terrosos. Saturação neutra, sombras levemente oliva; protege o marrom da carne e o verde da hortelã.",
+  "contrast": 0.21,
+  "sat": 1.0,
+  "shadow_tint": [
+    0.004,
+    0.008,
+    0.004
+  ],
+  "highlight_tint": [
+    0.02,
+    0.012,
+    -0.016
+  ]
+}

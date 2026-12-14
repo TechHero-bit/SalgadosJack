@@ -1,0 +1,13 @@
+{
+  "nota": "Quermesse à noite com varal de lâmpadas. Caramelo quente, brilhos difusos.",
+  "contrast": 0.21,
+  "sat": 1.06,
+  "highlight_tint": [
+    0.026,
+    0.014,
+    -0.02
+  ],
+  "bloom_gain": 0.34,
+  "steam": 1.0,
+  "spin": -1
+}

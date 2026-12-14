@@ -7,7 +7,10 @@ Entradas, geradas pelo GPT (veja BRIEF-coxinha-cinematico.md), em
 media/reels-src/cinematico/<id>/:
     overhead.png        tábua vista exatamente de cima (90°)
     macro-fundo.png     fundo do close (bar desfocado), sem o salgado
-    macro-coxinha.png   o salgado do close, recortado com fundo transparente
+    macro-salgado.png   o salgado do close, recortado com fundo transparente
+                        (a coxinha-frango usa o nome antigo macro-coxinha.png)
+    direcao.json        opcional: direção de arte do produto (grade, vapor, luzes, giro);
+                        o que faltar usa o padrão abaixo (o look da coxinha)
 Saída: public/assets/reels/<id>.mp4 (720x1280, 30 fps, H.264, sem áudio)
 
 Os dois movimentos são fisicamente exatos, então o produto não deforma:
@@ -15,22 +18,26 @@ Os dois movimentos são fisicamente exatos, então o produto não deforma:
    imagem. O giro é lento e contínuo, com uma leve aproximação.
 2) Macro: a câmera desliza de lado (trilho) até parar com o salgado no centro.
    O salgado anda mais que o fundo desfocado (parallax). O foco "entra" no
-   salgado no começo, um brilho de luz passa sobre ele e sobe vapor.
+   salgado no começo e sobe vapor. Sem feixe de brilho passando pelo salgado:
+   é o efeito que mais denuncia "vídeo de IA" (skill: Q4, glint só se necessário).
 
 Escolhas de linguagem (skill video-shotcraft, aesthetic-rules e cartões de câmera):
 - Troca de plano por "passagem de foco": o plano de cima perde o foco enquanto o
   macro entra em foco, em vez de um fade seco.
 - O trilho tem ponto final (curva assimétrica, chega devagar) e o plano termina
   parado com um push-in quase imperceptível: o último quadro funciona como pôster (R1/R3).
-- Um único brilho, só no salgado e recortado pelo contorno dele (Q4). Sem tremor de câmera (Q3).
+- Nenhum brilho/feixe artificial (Q4) e sem tremor de câmera (Q3).
 - Sem som: no site o vídeo toca mudo (ProductReels.tsx usa muted + autoPlay).
 
 Acabamento (skill color-grading-finishing): o mesmo grade nos dois planos para o corte
 casar; o dourado do empanado é a cor protegida; saída SDR Rec.709 com tags de cor.
+Cada produto ajusta o look no direcao.json (temperatura, densidade, saturação) para
+combinar com o ambiente da cena, sempre sem tirar o empanado do dourado real.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
@@ -67,6 +74,7 @@ RAIL_BEZIER = (0.45, 0.0, 0.18, 1.0)  # sai firme e chega bem devagar (cartão d
 HOLD_PUSH = 0.022          # push-in quase imperceptível no fim; começa um pouco antes de o trilho
                            # parar (RAIL_TIME * 0.8), de propósito: sem quadro morto nem tranco
 MACRO_FOCUS_Y = 0.36       # altura do centro do salgado na tela
+MACRO_MAX_ZOOM = 1.5       # limite da aproximação do close por produto (mais que isso perde nitidez)
 FOCUS_PULL = 0.9           # segundos até o salgado ficar em foco
 
 
@@ -83,12 +91,69 @@ GRAIN_SCALE = 2            # grão gerado em 1/2 da resolução e ampliado: mais
 CRF = 22
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
-# curva em S como tabela (aplicada por canal); o resto do grade depende da luminância
 _v = np.linspace(0.0, 1.0, 256, dtype=np.float32)
-CURVE = _v + GRADE_CONTRAST * (_v * _v * (3 - 2 * _v) - _v)
-SHADOW_TINT_V = np.array(SHADOW_TINT, dtype=np.float32)
-HIGHLIGHT_TINT_V = np.array(HIGHLIGHT_TINT, dtype=np.float32)
-BLOOM_V = BLOOM_RGB * BLOOM_GAIN
+
+# Direção de arte padrão (o look da coxinha). Cada produto pode trocar qualquer chave
+# em cinematico/<id>/direcao.json; as chaves têm o mesmo nome em minúsculas.
+DEFAULT_DIRECTION = {
+    "contrast": GRADE_CONTRAST,
+    "sat": GRADE_SAT,
+    "shadow_tint": SHADOW_TINT,
+    "highlight_tint": HIGHLIGHT_TINT,
+    "bloom_gain": BLOOM_GAIN,
+    "bloom_rgb": BLOOM_RGB.tolist(),
+    "grain": GRAIN,
+    "steam": 1.8,          # força do vapor no macro (0 = sem vapor)
+    "orbs": 1.0,           # força das luzes desfocadas na frente da lente (0 = sem)
+    "spin": 1,             # sentido do giro de cima (1 ou -1)
+    "board_center": list(BOARD_CENTER),
+    "macro_zoom": 1.0,     # aproximação do close (1 a 1.5), para salgado que vem pequeno na imagem
+}
+
+
+class Look:
+    """Grade de um produto, já em tabelas prontas para o grade()."""
+
+    def __init__(self, d: dict):
+        self.d = d
+        c = float(d["contrast"])
+        self.curve = _v + c * (_v * _v * (3 - 2 * _v) - _v)  # curva em S (por canal)
+        self.sat = float(d["sat"])
+        self.shadow = np.array(d["shadow_tint"], dtype=np.float32)
+        self.highlight = np.array(d["highlight_tint"], dtype=np.float32)
+        self.bloom = np.array(d["bloom_rgb"], dtype=np.float32) * float(d["bloom_gain"])
+        self.grain = float(d["grain"])
+
+
+def load_direction(pid: str) -> dict:
+    d = dict(DEFAULT_DIRECTION)
+    path = CINE_DIR / pid / "direcao.json"
+    if path.exists():
+        custom = json.loads(path.read_text(encoding="utf-8"))
+        unknown = set(custom) - set(d) - {"nota"}
+        if unknown:
+            raise ValueError(f"{path}: chaves desconhecidas {sorted(unknown)}")
+        d.update({k: v for k, v in custom.items() if k != "nota"})
+        _check_direction(d, path)
+    return d
+
+
+def _check_direction(d: dict, path: Path) -> None:
+    """Valores inválidos viram erro claro aqui, em vez de NaN no vídeo ou render travado."""
+    def num(v) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+    for k, v in d.items():
+        vals = list(v) if isinstance(v, (list, tuple)) else [v]
+        if not vals or not all(num(x) for x in vals):
+            raise ValueError(f"{path}: '{k}' precisa ser número finito (ou lista deles), veio {v!r}")
+    for k in ("shadow_tint", "highlight_tint", "bloom_rgb"):
+        if len(d[k]) != 3:
+            raise ValueError(f"{path}: '{k}' precisa ter 3 valores (R, G, B)")
+    bc = d["board_center"]
+    # pivô do giro fora da imagem: _min_scale() nunca acharia uma escala válida (laço infinito)
+    if not isinstance(bc, (list, tuple)) or len(bc) != 2 or not all(0.05 <= c <= 0.95 for c in bc):
+        raise ValueError(f"{path}: 'board_center' precisa ser [x, y] entre 0.05 e 0.95")
 
 
 def smooth(t: float) -> float:
@@ -136,15 +201,15 @@ def soft_gamut(x: np.ndarray, knee: float = SHOULDER_KNEE) -> np.ndarray:
     return x
 
 
-def grade(frame: np.ndarray, grain_rng: np.random.Generator) -> np.ndarray:
+def grade(frame: np.ndarray, grain_rng: np.random.Generator, look: Look) -> np.ndarray:
     """frame float32 0..255 (H,W,3) -> frame com a "cara" de cinema. Ordem: curva, cor, bloom, grão."""
     idx = np.clip(frame, 0, 255).astype(np.uint8)
-    x = CURVE[idx]                                                # curva em S
+    x = look.curve[idx]                                           # curva em S
     lum = (x @ LUMA)[..., None]
     x -= lum
-    x *= GRADE_SAT                                                # saturação
+    x *= look.sat                                                 # saturação
     x += lum
-    x += SHADOW_TINT_V * (1 - lum) ** 2 + HIGHLIGHT_TINT_V * lum * lum  # split-tone
+    x += look.shadow * (1 - lum) ** 2 + look.highlight * lum * lum  # split-tone
     np.clip(x, 0.0, None, out=x)
     soft_gamut(x)
 
@@ -153,7 +218,7 @@ def grade(frame: np.ndarray, grain_rng: np.random.Generator) -> np.ndarray:
     hi = np.clip((lum - BLOOM_THRESH) * (1 / (1 - BLOOM_THRESH)), 0, 1)
     small = Image.fromarray((hi * 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BILINEAR)
     glow = np.asarray(small.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR), dtype=np.float32)
-    x = 1 - (1 - x) * (1 - (glow * (1 / 255))[..., None] * BLOOM_V)
+    x = 1 - (1 - x) * (1 - (glow * (1 / 255))[..., None] * look.bloom)
     soft_gamut(x)
 
     # grão de luminância em meia resolução, ampliado (grãos maiores e mais macios)
@@ -162,7 +227,7 @@ def grade(frame: np.ndarray, grain_rng: np.random.Generator) -> np.ndarray:
     noise = np.asarray(Image.fromarray(noise, mode="F").resize((W, H), Image.BILINEAR))[..., None]
     lum = x @ LUMA
     x *= 255.0
-    x += noise * (GRAIN * (0.35 + 2.6 * lum * (1 - lum)))[..., None]
+    x += noise * (look.grain * (0.35 + 2.6 * lum * (1 - lum)))[..., None]
     return x
 
 
@@ -170,10 +235,11 @@ def grade(frame: np.ndarray, grain_rng: np.random.Generator) -> np.ndarray:
 
 
 class OverheadSpin:
-    def __init__(self, img: Image.Image):
+    def __init__(self, img: Image.Image, board_center=BOARD_CENTER, spin: int = 1):
         self.img = img
         self.iw, self.ih = img.size
-        self.px, self.py = BOARD_CENTER[0] * self.iw, BOARD_CENTER[1] * self.ih
+        self.px, self.py = board_center[0] * self.iw, board_center[1] * self.ih
+        self.spin = 1 if spin >= 0 else -1
         self.sx, self.sy = W / 2, H * SCREEN_PIVOT_Y
         self.k0 = self._min_scale()
 
@@ -199,7 +265,7 @@ class OverheadSpin:
     def render(self, t: float, defocus: float = 0.0) -> np.ndarray:
         """t: fração do plano (0..1); defocus: raio do desfoque de saída (px)."""
         p = smooth(t)
-        theta = math.radians(-SPIN_DEG / 2 + SPIN_DEG * (0.15 * t + 0.85 * p))
+        theta = self.spin * math.radians(-SPIN_DEG / 2 + SPIN_DEG * (0.15 * t + 0.85 * p))
         k = self.k0 * (1 + SPIN_PUSH * p)
         c, s = math.cos(theta), math.sin(theta)
         coeffs = (
@@ -218,32 +284,41 @@ class OverheadSpin:
 
 
 class MacroSlide:
-    def __init__(self, fundo: Image.Image, coxinha: Image.Image, seed: int):
+    def __init__(self, fundo: Image.Image, coxinha: Image.Image, seed: int,
+                 steam: float = 1.8, orbs: float = 1.0, zoom: float = 1.0):
         cw, ch = fundo.size
         if coxinha.size != fundo.size:
-            raise ValueError("macro-coxinha.png precisa ter o mesmo tamanho do macro-fundo.png")
+            raise ValueError("o recorte do salgado precisa ter o mesmo tamanho do macro-fundo.png")
         coxinha = coxinha.copy()
         coxinha.putalpha(coxinha.getchannel("A").point(lambda v: 0 if v < 24 else v))
         bbox = rr.solid_bbox(coxinha.getchannel("A"))
         if bbox is None:
-            raise ValueError("macro-coxinha.png sem área opaca")
+            raise ValueError("recorte do salgado sem área opaca")
         self.k = max(W / cw, H / ch) * 1.06  # folga para o trilho não mostrar borda
-        fy = (bbox[1] + bbox[3]) / 2
+        # aproximação do close (direcao.json): para salgados que a imagem traz pequenos, como o
+        # pastel deitado; a largura do recorte não serve de medida porque inclui o papel/tábua
+        self.k *= min(max(zoom, 1.0), MACRO_MAX_ZOOM)
+        fx, fy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
         self.oy = min(max(H * MACRO_FOCUS_Y - fy * self.k, H - ch * self.k), 0)
-        self.ox = (W - cw * self.k) / 2
-        self.max_dx = -self.ox  # quanto o fundo pode andar sem mostrar borda
+        # centraliza o salgado na horizontal, sem deixar a imagem sair da tela
+        self.ox = min(max(W / 2 - fx * self.k, W - cw * self.k), 0)
+        self.max_dx = -self.ox  # o fundo anda para a direita: só a sobra da esquerda importa
         size = (round(cw * self.k), round(ch * self.k))
         self.bg = fundo.resize(size, Image.LANCZOS)
         self.fg = coxinha.resize(size, Image.LANCZOS).convert("RGBa")
         self.center = ((bbox[0] + bbox[2]) / 2 * self.k, fy * self.k)
         self.pivot = (self.center[0] + self.ox, self.center[1] + self.oy)  # centro do salgado na tela, parado
         self.width = (bbox[2] - bbox[0]) * self.k
-        self.steam = rr.Steam(seed, self.width * 0.6)
-        for wisp in self.steam.wisps:  # o bokeh claro do fundo pede um vapor mais denso
-            wisp["strength"] *= 1.8
-        self.orbs = rr.Orbs(seed)
-        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-        self.xx, self.yy = xx, yy
+        self.steam = None
+        if steam > 0:
+            self.steam = rr.Steam(seed, self.width * 0.6)
+            for wisp in self.steam.wisps:  # o bokeh claro do fundo pede um vapor mais denso
+                wisp["strength"] *= steam
+        self.orbs = None
+        if orbs > 0:
+            self.orbs = rr.Orbs(seed)
+            for orb in self.orbs.items:
+                orb["strength"] *= orbs
 
     def _place(self, layer: Image.Image, dx: float, zoom: float = 1.0) -> Image.Image:
         """Camada deslocada dx e ampliada `zoom` em torno do centro do salgado na tela."""
@@ -268,18 +343,12 @@ class MacroSlide:
         alpha = fg_arr[..., 3:4] / 255
         frame = frame * (1 - alpha) + fg_arr[..., :3]
 
-        # brilho de luz que passa sobre o salgado (só onde ele existe)
-        st = (t - FOCUS_PULL * 0.8) / 1.6
-        if 0 <= st <= 1:
-            pos = -0.3 + 1.6 * smooth(st)
-            band = np.exp(-(((self.xx / W) + (self.yy / H) * 0.35 - pos) / 0.09) ** 2)
-            glow = band[..., None] * alpha * (0.32 * math.sin(math.pi * st))
-            frame += glow * (np.array([255, 222, 170], dtype=np.float32) - frame)
-
         cx = self.pivot[0] + fg_dx * zoom
         cy = self.pivot[1]
-        self.steam.apply(frame, t + 2.0, (cx, cy), 1.0)
-        self.orbs.apply(frame, p)
+        if self.steam:
+            self.steam.apply(frame, t + 2.0, (cx, cy), 1.0)
+        if self.orbs:
+            self.orbs.apply(frame, p)
         return frame
 
 
@@ -289,11 +358,20 @@ class MacroSlide:
 def frame_maker(pid: str):
     """Monta as camadas do produto e devolve make_frame(i) -> bytes RGB do quadro i."""
     src = CINE_DIR / pid
-    overhead = OverheadSpin(Image.open(src / "overhead.png").convert("RGB"))
+    d = load_direction(pid)
+    look = Look(d)
+    cutout = src / "macro-salgado.png"
+    if not cutout.exists():
+        cutout = src / "macro-coxinha.png"  # nome usado na primeira versão (coxinha-frango)
+    overhead = OverheadSpin(Image.open(src / "overhead.png").convert("RGB"),
+                            tuple(d["board_center"]), int(d["spin"]))
     macro = MacroSlide(
         Image.open(src / "macro-fundo.png").convert("RGB"),
-        Image.open(src / "macro-coxinha.png").convert("RGBA"),
+        Image.open(cutout).convert("RGBA"),
         seed=sum(map(ord, pid)),
+        steam=float(d["steam"]),
+        orbs=float(d["orbs"]),
+        zoom=float(d["macro_zoom"]),
     )
     vig = rr.vignette()
     shot2_start = SHOT1_END - XFADE
@@ -313,7 +391,7 @@ def frame_maker(pid: str):
             else:
                 m = smooth((t - shot2_start) / XFADE)
                 frame = frame * (1 - m) + b * m
-        frame = grade(frame * vig, np.random.default_rng(i))  # grão com semente do quadro: reproduzível
+        frame = grade(frame * vig, np.random.default_rng(i), look)  # grão com semente do quadro: reproduzível
         fade = min(smooth(t / FADE_IN), smooth((DURATION - t) / FADE_OUT))
         return np.clip(frame * fade, 0, 255).astype(np.uint8).tobytes()
 
