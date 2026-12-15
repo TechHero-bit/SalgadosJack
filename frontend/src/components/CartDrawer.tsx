@@ -153,7 +153,7 @@ export const CartDrawer: React.FC = () => {
 
               {/* Order Details Form */}
               <form id="orderForm" onSubmit={handleSubmitOrder} className={styles.orderForm}>
-                <span className={styles.formSectionTitle}>Informações para Entrega</span>
+                <span className={styles.formSectionTitle}>Dados do Pedido</span>
 
                 <div className={styles.typeToggleGroup}>
                   <button
@@ -210,7 +210,7 @@ export const CartDrawer: React.FC = () => {
                 )}
 
                 <textarea
-                  placeholder="Observações (ex: fritar bem crocante, troco para R$ 100, etc.)"
+                  placeholder="Observações (ex.: data e horário da festa, troco para R$ 100)"
                   value={formState.notes}
                   onChange={e => setFormState(s => ({ ...s, notes: e.target.value }))}
                   className={`${styles.inputField} ${styles.textareaField}`}

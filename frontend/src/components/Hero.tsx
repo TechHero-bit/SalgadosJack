@@ -1,8 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDownRight, MessageCircle, Flame, Sparkles, Clock } from 'lucide-react';
+import { PRODUCTS } from '../data/products';
 import styles from './Hero.module.css';
 
+// Foto de abertura e, em seguida, a foto de cada produto do cardápio (o cento misto
+// fica de fora: é a foto da caixa, em outro estilo). Troca a cada 10 s.
+const HERO_SLIDES = [
+  {
+    src: '/assets/produtos/hero-pastel-queijo.jpg',
+    alt: 'Mini pastel de queijo da Salgados Jack aberto, com queijo derretido e fumegante'
+  },
+  ...PRODUCTS.filter(p => p.id !== 'cento-misto-classico').map(p => ({
+    src: p.image,
+    alt: `${p.name} da Salgados Jack`
+  }))
+];
+const SLIDE_MS = 10_000;
+
 export const Hero: React.FC = () => {
+  const [slide, setSlide] = useState(0);
+  // fotos já montadas: só a atual e a próxima, para não baixar as 17 de uma vez
+  const [mounted, setMounted] = useState(2);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    // quem pede menos movimento vê só a foto de abertura
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      setSlide(current => (current + 1) % HERO_SLIDES.length);
+    }, SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  useEffect(() => {
+    setMounted(m => Math.max(m, slide + 2));
+  }, [slide]);
+
   return (
     <section id="hero" className={styles.heroSection}>
       <div className={`page-shell ${styles.heroGrid}`}>
@@ -10,14 +44,24 @@ export const Hero: React.FC = () => {
         <div className={styles.visualCol} data-hero-visual>
           <div className={styles.orbitRing} data-hero-orbit aria-hidden="true" />
           <div className={styles.imageAura} data-hero-aura aria-hidden="true" />
-          <div className={styles.heroImageContainer} data-hero-depth>
-            <img
-              src="/assets/produtos/hero-pastel-queijo.jpg"
-              alt="Mini pastel de queijo da Salgados Jack aberto, com queijo derretido e fumegante"
-              className={styles.heroImage}
-              data-hero-image
-              loading="eager"
-            />
+          <div
+            className={styles.heroImageContainer}
+            data-hero-depth
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
+            <div className={styles.heroImage} data-hero-image>
+              {HERO_SLIDES.slice(0, mounted).map((item, i) => (
+                <img
+                  key={item.src}
+                  src={item.src}
+                  alt={i === slide ? item.alt : ''}
+                  aria-hidden={i !== slide}
+                  className={`${styles.heroSlide} ${i === slide ? styles.heroSlideActive : ''}`}
+                  decoding="async"
+                />
+              ))}
+            </div>
             <div className={styles.imageSheen} aria-hidden="true" />
             <div className={styles.steamingBadge} data-hero-badge>
               <span className={styles.steamingDot} />
@@ -36,8 +80,8 @@ export const Hero: React.FC = () => {
           </h1>
 
           <p className={styles.description} data-hero-description>
-            Salgados artesanais, crocantes por fora e generosos por dentro. Feitos com ingredientes
-            nobres para transformar qualquer momento em uma celebração inesquecível.
+            Coxinhas, kibes, bolinhas de queijo e mini pastéis fritos na hora para a sua festa.
+            Escolha os sabores no cardápio e faça o pedido pelo WhatsApp.
           </p>
 
           <div className={styles.ctaGroup}>
@@ -72,17 +116,17 @@ export const Hero: React.FC = () => {
             <div className={styles.metricItem} data-hero-metric>
               <span className={styles.metricValue}>
                 <Sparkles size={16} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
-                Recheio Nobre
+                Bem Recheado
               </span>
-              <span className={styles.metricLabel}>Sem miséria, tempero caseiro autêntico</span>
+              <span className={styles.metricLabel}>Recheio generoso e tempero caseiro</span>
             </div>
 
             <div className={styles.metricItem} data-hero-metric>
               <span className={styles.metricValue}>
                 <Clock size={16} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
-                Pontualidade
+                Para Festas
               </span>
-              <span className={styles.metricLabel}>Seu evento abastecido no horário exato</span>
+              <span className={styles.metricLabel}>Encomendas com agendamento prévio</span>
             </div>
           </div>
         </div>

@@ -117,9 +117,6 @@ export const Menu: React.FC = () => {
 
                 <div className={styles.cardFooter}>
                   <div className={styles.priceWrapper}>
-                    <span className={styles.priceLabel}>
-                      {product.unit ? `Por ${product.unit}` : 'Unidade'}
-                    </span>
                     <span className={styles.priceAmount}>{formatPrice(product.price)}</span>
                   </div>
 

@@ -89,7 +89,7 @@ export const Footer: React.FC = () => {
             <div className={styles.infoContent}>
               <h4 className={styles.infoTitle}>Instagram</h4>
               <p className={styles.infoDesc}>
-                Acompanhe bastidores da produção, novos sabores da semana e promoções exclusivas.
+                Acompanhe os bastidores da produção e as novidades do cardápio.
               </p>
               <a
                 href="https://instagram.com/salgadosedocesjack"

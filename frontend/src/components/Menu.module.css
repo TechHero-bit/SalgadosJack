@@ -221,13 +221,6 @@
   flex-direction: column;
 }
 
-.priceLabel {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
 .priceAmount {
   font-family: var(--font-display);
   font-size: 1.35rem;

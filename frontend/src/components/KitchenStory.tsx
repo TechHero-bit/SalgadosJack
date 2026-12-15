@@ -20,8 +20,8 @@ export const KitchenStory: React.FC = () => {
           </div>
 
           <p className={styles.leadParagraph} data-motion-copy>
-            Ingredientes escolhidos a dedo, tempero marcante e produção 100% artesanal. Aqui, cada
-            salgado e doce sai da bancada com textura, aroma e presença de protagonista.
+            Salgados feitos à mão, com tempero caseiro e recheio generoso, para aniversários,
+            confraternizações e qualquer reunião que pede uma mesa cheia.
           </p>
         </div>
 
@@ -44,8 +44,8 @@ export const KitchenStory: React.FC = () => {
             </div>
             <h3 className={styles.pillarTitle}>Frito na Hora</h3>
             <p className={styles.pillarDesc}>
-              Casquinha ultracrocante, recheio fumegante e o ponto dourado milimetricamente perfeito.
-              Você recebe na temperatura ideal para degustar.
+              Cada fornada vai para o óleo só depois do pedido: casquinha dourada, crocante e
+              recheio quentinho.
             </p>
           </div>
 
@@ -76,9 +76,8 @@ export const KitchenStory: React.FC = () => {
               A Autêntica Parceria <span>Jack</span>
             </h4>
             <p className={styles.mascotDesc}>
-              Do salgado frito sequinho ao brigadeiro gourmet enrolado com chocolate nobre. Nossa
-              dupla nasceu para garantir que ninguém saia da mesa sem a experiência completa da boa
-              gastronomia afetiva brasileira.
+              Do salgado sequinho ao docinho para fechar a festa: mini churros de chocolate e de
+              doce de leite e mini pastel de doce de leite completam a mesa.
             </p>
           </div>
         </div>
