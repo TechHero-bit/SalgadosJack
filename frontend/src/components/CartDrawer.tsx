@@ -113,7 +113,8 @@ export const CartDrawer: React.FC = () => {
                   <div className={styles.itemInfo}>
                     <h4 className={styles.itemName}>{item.product.name}</h4>
                     <span className={styles.itemUnitPrice}>
-                      {formatPrice(item.product.price)} / {item.product.unit ?? 'un'}
+                      {formatPrice(item.product.price)}
+                      {item.product.unit && ` / ${item.product.unit}`}
                     </span>
                   </div>
 
