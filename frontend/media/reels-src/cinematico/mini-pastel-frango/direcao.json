@@ -1,0 +1,13 @@
+{
+  "nota": "Pastelaria de bairro com azulejo branco. Quente moderado, branco do azulejo protegido.",
+  "contrast": 0.2,
+  "sat": 1.05,
+  "highlight_tint": [
+    0.018,
+    0.01,
+    -0.014
+  ],
+  "orbs": 0.5,
+  "spin": -1,
+  "macro_zoom": 1.15
+}

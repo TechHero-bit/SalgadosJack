@@ -1,0 +1,12 @@
+{
+  "nota": "Pizzaria com forno a lenha. Brilho alaranjado das brasas; protege o vermelho do molho de tomate.",
+  "contrast": 0.24,
+  "sat": 1.06,
+  "highlight_tint": [
+    0.028,
+    0.01,
+    -0.02
+  ],
+  "bloom_gain": 0.34,
+  "spin": -1
+}

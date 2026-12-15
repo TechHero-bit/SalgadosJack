@@ -1,0 +1,18 @@
+{
+  "nota": "Bar noturno, denso. Mais contraste e grão, sombras mais frias para separar o vermelho da calabresa e o dourado do empanado.",
+  "contrast": 0.27,
+  "sat": 1.06,
+  "shadow_tint": [
+    -0.01,
+    0.002,
+    0.02
+  ],
+  "highlight_tint": [
+    0.026,
+    0.01,
+    -0.02
+  ],
+  "bloom_gain": 0.26,
+  "grain": 2.6,
+  "spin": -1
+}

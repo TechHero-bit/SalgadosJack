@@ -1,0 +1,17 @@
+{
+  "nota": "Cafeteria à noite, luz baixa. Protege o marrom do chocolate (sem puxar para vermelho); vapor discreto.",
+  "contrast": 0.26,
+  "sat": 1.04,
+  "shadow_tint": [
+    -0.004,
+    0.002,
+    0.012
+  ],
+  "highlight_tint": [
+    0.022,
+    0.01,
+    -0.018
+  ],
+  "steam": 1.0,
+  "orbs": 0.7
+}

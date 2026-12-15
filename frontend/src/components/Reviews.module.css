@@ -14,7 +14,7 @@
   background: var(--bg-surface-2);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 2rem;
+  padding: 0.75rem 0.75rem 1.5rem;
   display: flex;
   flex-direction: column;
   transition:
@@ -55,59 +55,106 @@
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
 }
 
-.starsRow {
-  display: flex;
-  gap: 0.25rem;
-  color: var(--accent-gold);
+.reviewCard {
+  margin: 0;
+}
+
+.videoFrame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: calc(var(--radius-lg) - 6px);
+  overflow: hidden;
+  background: #000;
   margin-bottom: 1.25rem;
 }
 
-.starsRow svg {
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video::cue {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.playOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  border: 0;
+  padding: 0 0 18%;
+  cursor: pointer;
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.55));
+  color: var(--text-inverse);
+}
+
+.playButton {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding-left: 4px;
+  background: var(--accent-gold);
+  box-shadow: var(--shadow-gold-glow);
   transition: transform var(--transition-smooth);
 }
 
-.reviewCard:hover .starsRow svg {
-  transform: translateY(-2px) scale(1.04);
+.playOverlay:hover .playButton,
+.playOverlay:focus-visible .playButton {
+  transform: scale(1.08);
 }
 
-.reviewCard:hover .starsRow svg:nth-child(2) { transition-delay: 25ms; }
-.reviewCard:hover .starsRow svg:nth-child(3) { transition-delay: 50ms; }
-.reviewCard:hover .starsRow svg:nth-child(4) { transition-delay: 75ms; }
-.reviewCard:hover .starsRow svg:nth-child(5) { transition-delay: 100ms; }
+.playOverlay:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: -2px;
+}
+
+.durationPill {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(0, 0, 0, 0.6);
+}
 
 .quoteText {
   color: var(--text-secondary);
   font-size: 0.95rem;
-  line-height: 1.65;
-  margin-bottom: 1.5rem;
-  flex-grow: 1;
+  line-height: 1.6;
   font-style: italic;
-}
-
-.clientMeta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.clientName {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #ffffff;
-}
-
-.clientOccasion {
-  font-size: 0.75rem;
-  color: var(--accent-gold);
-  font-weight: 600;
+  margin: 0;
+  padding-inline: 0.5rem;
 }
 
 @media (max-width: 900px) {
+  /* Swipeable row on small screens instead of three tall stacked videos */
   .reviewsGrid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(76%, 300px);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .reviewsGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reviewCard {
+    scroll-snap-align: center;
   }
 }

@@ -1,0 +1,19 @@
+{
+  "nota": "Feira livre de dia. Luz neutra e limpa, sem luzes quentes na lente (não combinam com dia); vapor mais leve.",
+  "contrast": 0.18,
+  "sat": 1.04,
+  "shadow_tint": [
+    -0.008,
+    0.002,
+    0.018
+  ],
+  "highlight_tint": [
+    0.012,
+    0.008,
+    -0.008
+  ],
+  "bloom_gain": 0.2,
+  "steam": 1.4,
+  "orbs": 0,
+  "macro_zoom": 1.15
+}

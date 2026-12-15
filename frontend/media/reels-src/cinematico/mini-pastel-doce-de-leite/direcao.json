@@ -1,0 +1,20 @@
+{
+  "nota": "Café da tarde de dia, luz suave de janela. Contraste baixo e aberto, sem luzes de lente; vapor discreto (é doce, mas sai quente).",
+  "contrast": 0.14,
+  "sat": 1.02,
+  "shadow_tint": [
+    0.002,
+    0.002,
+    0.006
+  ],
+  "highlight_tint": [
+    0.016,
+    0.01,
+    -0.01
+  ],
+  "bloom_gain": 0.22,
+  "grain": 1.8,
+  "steam": 0.8,
+  "orbs": 0,
+  "spin": -1
+}

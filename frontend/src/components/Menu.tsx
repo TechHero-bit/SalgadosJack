@@ -1,10 +1,11 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Play, Plus } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PRODUCTS, CATEGORIES } from '../data/products';
-import { ProductCategory } from '../types';
+import { Product, ProductCategory } from '../types';
 import { useCart } from '../context/CartContext';
+import { ProductReels } from './ProductReels';
 import styles from './Menu.module.css';
 
 export const Menu: React.FC = () => {
@@ -12,15 +13,16 @@ export const Menu: React.FC = () => {
   const previousCategory = useRef<ProductCategory>(activeCategory);
   const productsGridRef = useRef<HTMLDivElement>(null);
   const { addToCart } = useCart();
+  const [reelsProduct, setReelsProduct] = useState<Product | null>(null);
 
   const filteredProducts = PRODUCTS.filter(product => {
-    // Keep isSpecial items separate for the special banner or in 'especiais'
+    // isSpecial items are shown only in the highlight banner below the grid
     if (product.isSpecial) return false;
     if (activeCategory === 'todos') return true;
     return product.category === activeCategory;
   });
 
-  const specialPartyBox = PRODUCTS.find(p => p.id === 'caixa-festa-50');
+  const specialPartyBox = PRODUCTS.find(p => p.isSpecial);
 
   const formatPrice = (val: number) =>
     val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -89,7 +91,12 @@ export const Menu: React.FC = () => {
         <div ref={productsGridRef} className={styles.productsGrid} data-motion-list>
           {filteredProducts.map(product => (
             <article key={product.id} className={styles.card} data-motion-item data-cursor-card>
-              <div className={styles.cardImageWrapper}>
+              <button
+                type="button"
+                className={styles.cardImageWrapper}
+                onClick={() => setReelsProduct(product)}
+                aria-label={`Ver ${product.name} em vídeo`}
+              >
                 <img
                   src={product.image}
                   alt={product.name}
@@ -97,7 +104,11 @@ export const Menu: React.FC = () => {
                   loading="lazy"
                 />
                 {product.badge && <span className={styles.cardBadge}>{product.badge}</span>}
-              </div>
+                <span className={styles.reelsBadge} aria-hidden>
+                  <Play size={12} fill="currentColor" />
+                  Reels
+                </span>
+              </button>
 
               <div className={styles.cardBody}>
                 <span className={styles.categoryTag}>{product.categoryLabel}</span>
@@ -106,7 +117,9 @@ export const Menu: React.FC = () => {
 
                 <div className={styles.cardFooter}>
                   <div className={styles.priceWrapper}>
-                    <span className={styles.priceLabel}>Unidade</span>
+                    <span className={styles.priceLabel}>
+                      {product.unit ? `Por ${product.unit}` : 'Unidade'}
+                    </span>
                     <span className={styles.priceAmount}>{formatPrice(product.price)}</span>
                   </div>
 
@@ -124,14 +137,28 @@ export const Menu: React.FC = () => {
           ))}
         </div>
 
-        {/* Special Banner (Caixa Festa 50 unidades) from Mockup 2 */}
+        {/* Special Banner (cento misto) */}
         {specialPartyBox && (
           <div className={styles.specialBanner} data-motion-special data-cursor-card>
-            <div className={styles.specialImageWrapper} data-motion-image data-special-image>
+            <div
+              className={`${styles.specialImageWrapper} ${styles.specialImageClickable}`}
+              data-motion-image
+              data-special-image
+              role="button"
+              tabIndex={0}
+              aria-label={`Ver ${specialPartyBox.name} em vídeo`}
+              onClick={() => setReelsProduct(specialPartyBox)}
+              onKeyDown={event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setReelsProduct(specialPartyBox);
+                }
+              }}
+            >
               <div className={styles.specialImageMotion} data-special-parallax>
                 <img
                   src={specialPartyBox.image}
-                  alt="Caixa Festa Salgados Jack com 50 unidades quentinhas e crocantes"
+                  alt="Caixa da Salgados Jack com salgados clássicos sortidos"
                   className={styles.specialImage}
                   loading="lazy"
                 />
@@ -161,6 +188,10 @@ export const Menu: React.FC = () => {
           </div>
         )}
       </div>
+
+      {reelsProduct && (
+        <ProductReels product={reelsProduct} onClose={() => setReelsProduct(null)} />
+      )}
     </section>
   );
 };

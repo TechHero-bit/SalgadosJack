@@ -89,7 +89,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const sendOrderViaWhatsApp = (
     formState: OrderFormState,
-    whatsappNumber: string = '5511999999999'
+    whatsappNumber: string = '5521977907589'
   ) => {
     if (items.length === 0) return;
 
@@ -99,7 +99,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const itemsSummary = items
       .map(
         item =>
-          `• ${item.quantity}x *${item.product.name}* — ${formattedCurrency(
+          `• ${
+            item.product.unit
+              ? `${item.quantity} ${item.product.unit}${item.quantity > 1 ? 's' : ''} de`
+              : `${item.quantity}x`
+          } *${item.product.name}* — ${formattedCurrency(
             item.product.price * item.quantity
           )}`
       )

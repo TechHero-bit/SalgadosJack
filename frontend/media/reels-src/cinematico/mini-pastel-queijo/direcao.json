@@ -1,0 +1,13 @@
+{
+  "nota": "Lanchonete antiga, luz de fim de tarde pela janela. Brilhos quentes e difusos.",
+  "contrast": 0.19,
+  "sat": 1.05,
+  "highlight_tint": [
+    0.024,
+    0.014,
+    -0.018
+  ],
+  "bloom_gain": 0.32,
+  "orbs": 0.6,
+  "macro_zoom": 1.15
+}

@@ -12,8 +12,8 @@ export const Hero: React.FC = () => {
           <div className={styles.imageAura} data-hero-aura aria-hidden="true" />
           <div className={styles.heroImageContainer} data-hero-depth>
             <img
-              src="/assets/hero_coxinha.png"
-              alt="Coxinha artesanal dourada aberta com recheio fumegante de frango desfiado suculento"
+              src="/assets/produtos/hero-pastel-queijo.jpg"
+              alt="Mini pastel de queijo da Salgados Jack aberto, com queijo derretido e fumegante"
               className={styles.heroImage}
               data-hero-image
               loading="eager"
@@ -49,7 +49,7 @@ export const Hero: React.FC = () => {
             </a>
 
             <a
-              href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Gostaria%20de%20consultar%20o%20card%C3%A1pio%20da%20Salgados%20Jack"
+              href="https://wa.me/5521977907589?text=Ol%C3%A1!%20Gostaria%20de%20consultar%20o%20card%C3%A1pio%20da%20Salgados%20Jack"
               target="_blank"
               rel="noopener noreferrer"
               className={`btn ${styles.whatsappCta}`}
