@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(8, 8, 10, 0.85);
+  background: var(--bg-header);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
@@ -17,9 +17,9 @@
 }
 
 .headerScrolled {
-  background: rgba(12, 12, 16, 0.95);
+  background: var(--bg-header-scrolled);
   border-bottom-color: var(--border-medium);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 10px 30px rgb(var(--shadow-rgb) / calc(0.7 * var(--shadow-k)));
 }
 
 .headerHidden {
@@ -77,12 +77,12 @@
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text-primary);
   line-height: 1.1;
 }
 
 .brandName span {
-  color: var(--accent-gold);
+  color: var(--gold-text);
 }
 
 .brandTag {
@@ -113,7 +113,7 @@
 }
 
 .navLink:hover {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .navLink::after {
@@ -139,6 +139,51 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.themeToggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  background: rgb(var(--tint-rgb) / 0.05);
+  border: 1px solid var(--border-subtle);
+  transition:
+    transform var(--transition-fast),
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.themeToggle:hover {
+  color: var(--gold-text);
+  background: rgb(var(--tint-rgb) / 0.09);
+  border-color: var(--border-gold);
+}
+
+.themeToggle:active {
+  transform: scale(0.92);
+}
+
+.themeIcon {
+  display: grid;
+  place-items: center;
+  animation: themeIconIn 560ms var(--ease-emphasized) both;
+}
+
+@keyframes themeIconIn {
+  from {
+    opacity: 0;
+    transform: rotate(-80deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
 }
 
 .cartPill {
@@ -195,7 +240,7 @@
   color: var(--text-primary);
   padding: 0.5rem;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--tint-rgb) / 0.05);
   transition:
     transform var(--transition-fast),
     background-color var(--transition-fast);
@@ -223,7 +268,7 @@
     top: 80px;
     left: 0;
     right: 0;
-    background: rgba(10, 10, 14, 0.98);
+    background: var(--bg-mobile-menu);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border-medium);
     padding: 2rem var(--gutter);
@@ -233,7 +278,7 @@
     transition:
       transform var(--transition-smooth),
       opacity var(--transition-normal);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 20px 40px rgb(var(--shadow-rgb) / calc(0.8 * var(--shadow-k)));
   }
 
   .mobileOverlayOpen {
@@ -287,7 +332,7 @@
   }
 
   .mobileLink:active {
-    color: var(--accent-gold);
+    color: var(--gold-text);
     transform: translateX(4px);
   }
 }
@@ -323,6 +368,12 @@
 
   .cartPill {
     padding: 0.65rem 0.8rem;
+  }
+
+  .themeToggle {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
   }
 
   .cartPillInner {

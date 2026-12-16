@@ -52,7 +52,7 @@
 .reviewCard:hover {
   transform: translateY(-4px);
   border-color: var(--border-medium);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 16px 36px rgb(var(--shadow-rgb) / calc(0.6 * var(--shadow-k)));
 }
 
 .reviewCard {
@@ -124,7 +124,7 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #ffffff;
   background: rgba(0, 0, 0, 0.6);
 }
 

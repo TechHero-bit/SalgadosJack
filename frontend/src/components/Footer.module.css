@@ -1,5 +1,5 @@
 .footer {
-  background: #050507;
+  background: var(--bg-footer);
   border-top: 1px solid var(--border-medium);
   padding-top: var(--space-8);
   padding-bottom: var(--space-6);
@@ -50,7 +50,7 @@
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent-gold);
+  color: var(--gold-text);
 }
 
 .brandMainTitle {
@@ -59,7 +59,7 @@
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .orderBtn {
@@ -116,7 +116,7 @@
 }
 
 .iconBox {
-  color: var(--accent-gold);
+  color: var(--gold-text);
   margin-top: 0.2rem;
   flex-shrink: 0;
 }
@@ -132,7 +132,7 @@
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-bottom: 0.35rem;
 }
 
@@ -143,7 +143,7 @@
 }
 
 .infoLink {
-  color: var(--accent-gold);
+  color: var(--gold-text);
   margin-top: 0.25rem;
   font-size: 0.85rem;
   display: inline-flex;
@@ -168,7 +168,7 @@
 }
 
 .infoLink:hover {
-  color: var(--accent-gold-light);
+  color: var(--gold-text-strong);
 }
 
 .infoLink:hover::after {
@@ -194,7 +194,7 @@
 }
 
 .designedWith span {
-  color: var(--accent-gold);
+  color: var(--gold-text);
 }
 
 .designedWith svg {

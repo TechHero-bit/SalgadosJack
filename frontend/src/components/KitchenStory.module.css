@@ -1,5 +1,5 @@
 .kitchenSection {
-  background: linear-gradient(180deg, #111115 0%, #0c0c0f 100%);
+  background: var(--bg-kitchen);
   position: relative;
   overflow: hidden;
   border-top: 1px solid var(--border-subtle);
@@ -14,7 +14,7 @@
   font-family: var(--font-display);
   font-size: clamp(8rem, 22vw, 24rem);
   font-weight: 900;
-  color: rgba(255, 255, 255, 0.02);
+  color: var(--watermark);
   user-select: none;
   pointer-events: none;
   letter-spacing: -0.05em;
@@ -91,7 +91,7 @@
 .pillarCard:hover {
   transform: translateY(-6px);
   border-color: var(--border-gold);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 20px 40px rgb(var(--shadow-rgb) / calc(0.7 * var(--shadow-k)));
 }
 
 .iconWrapper {
@@ -100,7 +100,7 @@
   border-radius: var(--radius-md);
   background: rgba(245, 158, 11, 0.1);
   border: 1px solid var(--border-gold);
-  color: var(--accent-gold);
+  color: var(--gold-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,7 +123,7 @@
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-bottom: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -137,14 +137,14 @@
 
 /* Mascot Seal Banner */
 .mascotBanner {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(20, 20, 26, 0.9) 100%);
+  background: var(--bg-mascot-banner);
   border: 1px solid var(--border-gold);
   border-radius: var(--radius-lg);
   padding: 2.5rem;
   display: flex;
   align-items: center;
   gap: 2.5rem;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 15px 40px rgb(var(--shadow-rgb) / calc(0.6 * var(--shadow-k)));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -203,12 +203,12 @@
 .mascotHeading {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-bottom: 0.5rem;
 }
 
 .mascotHeading span {
-  color: var(--accent-gold);
+  color: var(--gold-text);
 }
 
 .mascotDesc {

@@ -9,7 +9,6 @@
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -22,15 +21,13 @@ body {
   background-color: var(--bg-canvas);
   min-height: 100vh;
   overflow-x: hidden;
-  background-image: 
-    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(245, 158, 11, 0.12), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 90% 20%, rgba(197, 34, 31, 0.08), transparent 60%);
+  background-image: var(--body-glow);
   background-attachment: fixed;
 }
 
 /* Accessible Focus States */
 :focus-visible {
-  outline: 2px solid var(--accent-gold);
+  outline: 2px solid var(--gold-text);
   outline-offset: 3px;
 }
 
@@ -88,7 +85,7 @@ img {
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent-gold);
+  color: var(--gold-text);
   margin-bottom: 0.75rem;
 }
 
@@ -108,11 +105,11 @@ img {
 }
 
 .section-title .text-gold {
-  color: var(--accent-gold);
+  color: var(--gold-text);
 }
 
 .section-title .text-gradient {
-  background: linear-gradient(135deg, #ffffff 40%, var(--accent-gold) 100%);
+  background: linear-gradient(135deg, var(--text-primary) 40%, var(--gold-text) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -174,16 +171,36 @@ img {
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(var(--tint-rgb) / 0.04);
   color: var(--text-primary);
   border: 1px solid var(--border-medium);
   backdrop-filter: blur(8px);
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgb(var(--tint-rgb) / 0.09);
+  border-color: var(--border-strong);
   transform: translateY(-2px);
+}
+
+/* Troca de tema (src/theme/useTheme.ts)
+   theme-switching: View Transition em curso. O tema novo é revelado num círculo por cima de uma
+   foto do antigo; as transições CSS ficam paradas para ele já aparecer com as cores finais.
+   Sem View Transitions, o hook usa um véu na cor do fundo (ver useTheme.ts). */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-switching::view-transition-new(root) {
+  z-index: 2;
 }
 
 /* Reduced Motion Compliance */

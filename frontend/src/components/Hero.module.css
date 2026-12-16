@@ -81,7 +81,7 @@
   z-index: 2;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 25px 60px rgb(var(--shadow-rgb) / calc(0.85 * var(--shadow-k)));
   border: 1px solid var(--border-medium);
   background: #08080a;
   width: min(47vw, 700px);
@@ -96,7 +96,7 @@
 .heroImageContainer:hover {
   border-color: var(--border-gold);
   box-shadow:
-    0 32px 75px rgba(0, 0, 0, 0.88),
+    0 32px 75px rgb(var(--shadow-rgb) / calc(0.88 * var(--shadow-k))),
     0 0 42px rgba(245, 158, 11, 0.12);
 }
 
@@ -214,7 +214,7 @@
   font-weight: 900;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--accent-gold);
+  color: var(--gold-text);
   margin-bottom: 1rem;
 }
 
@@ -236,14 +236,14 @@
 
 .titleLineWhite {
   display: block;
-  color: #ffffff;
+  color: var(--text-primary);
   will-change: transform, opacity, clip-path;
 }
 
 .titleLineGold {
   display: block;
-  color: var(--accent-gold);
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #ea580c 100%);
+  color: var(--gold-text);
+  background: var(--gradient-gold-text);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   will-change: transform, opacity, clip-path;
@@ -306,7 +306,7 @@
 }
 
 .whatsappCta {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--tint-rgb) / 0.05);
   border: 1px solid var(--border-medium);
   color: var(--text-primary);
   padding: 1rem 1.75rem;
@@ -317,7 +317,7 @@
 .whatsappCta:hover {
   background: rgba(37, 211, 102, 0.12);
   border-color: rgba(37, 211, 102, 0.4);
-  color: #25d366;
+  color: var(--whatsapp-text);
 }
 
 /* Trust Metric Badges */
@@ -338,7 +338,7 @@
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--accent-gold-light);
+  color: var(--gold-text-strong);
   line-height: 1.2;
 }
 

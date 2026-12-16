@@ -9,6 +9,28 @@
       content="Salgados artesanais premium, crocantes por fora e generosos por dentro. Fritos na hora para celebrações, festas e momentos especiais."
     />
     <meta name="theme-color" content="#08080a" />
+    <!-- fundo e color-scheme já na 1ª pintura, antes do CSS do app carregar -->
+    <style>
+      html[data-theme='dark'] { background: #08080a; color-scheme: dark; }
+      html[data-theme='light'] { background: #faf6ee; color-scheme: light; }
+    </style>
+    <!-- Tema antes da 1ª pintura (evita piscar): escolha salva, senão o tema do sistema.
+         Mesma chave e cores de src/theme/useTheme.ts -->
+    <script>
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('sj-theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#faf6ee');
+        }
+      })();
+    </script>
     <link rel="icon" type="image/jpeg" href="/assets/logo.jpg" />
 
     <!-- Google Fonts Preconnect & Load -->

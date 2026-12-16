@@ -44,14 +44,14 @@
   transform: scale(0.96);
 }
 
-.tabBtn:hover {
-  color: #ffffff;
+.tabBtn:not(.tabBtnActive):hover {
+  color: var(--text-primary);
 }
 
 .tabBtnActive {
-  background: #000000;
+  background: var(--bg-tab-active);
   color: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 10px rgb(var(--shadow-rgb) / calc(0.5 * var(--shadow-k)));
   border: 1px solid var(--border-medium);
 }
 
@@ -100,7 +100,7 @@
 .card:hover {
   transform: translateY(-4px);
   border-color: var(--border-gold);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 16px 36px rgb(var(--shadow-rgb) / calc(0.7 * var(--shadow-k)));
 }
 
 .cardImageWrapper {
@@ -109,7 +109,7 @@
   width: 100%;
   aspect-ratio: 16/10;
   overflow: hidden;
-  background: #08080a;
+  background: var(--bg-media);
   padding: 0;
   cursor: pointer;
 }
@@ -225,7 +225,7 @@
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 900;
-  color: var(--accent-gold-light);
+  color: var(--gold-text-strong);
 }
 
 .addBtn {
@@ -256,7 +256,7 @@
 
 /* Special Banner Card (Caixa Festa) */
 .specialBanner {
-  background: linear-gradient(135deg, #131319 0%, #1a1a24 100%);
+  background: var(--bg-special-banner);
   border: 1px solid var(--border-gold);
   border-radius: var(--radius-lg);
   padding: clamp(1.5rem, 3vw, 2.5rem);
@@ -264,7 +264,7 @@
   grid-template-columns: 1fr 1.3fr;
   align-items: center;
   gap: 2.5rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 20px 50px rgb(var(--shadow-rgb) / calc(0.75 * var(--shadow-k)));
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -307,7 +307,7 @@
 .specialImageWrapper {
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 12px 30px rgb(var(--shadow-rgb) / calc(0.7 * var(--shadow-k)));
   border: 1px solid var(--border-subtle);
   aspect-ratio: 16/9;
 }
@@ -337,14 +337,14 @@
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--accent-gold);
+  color: var(--gold-text);
   margin-bottom: 0.4rem;
 }
 
 .specialTitle {
   font-size: var(--text-2xl);
   font-weight: 900;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-bottom: 0.75rem;
 }
 
@@ -366,7 +366,7 @@
   font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 900;
-  color: var(--accent-gold-light);
+  color: var(--gold-text-strong);
 }
 
 .specialAddBtn {

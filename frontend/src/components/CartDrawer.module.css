@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--scrim);
   backdrop-filter: blur(8px);
   z-index: 200;
   opacity: 0;
@@ -22,17 +22,21 @@
   width: min(100vw, 460px);
   background: var(--bg-surface-1);
   border-left: 1px solid var(--border-medium);
-  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.9);
+  /* sombra só aberta: fechada ela vazava na borda direita do tema claro */
+  box-shadow: none;
   z-index: 201;
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform var(--motion-normal) var(--ease-emphasized);
+  transition:
+    transform var(--motion-normal) var(--ease-emphasized),
+    box-shadow var(--motion-normal) var(--ease-emphasized);
   will-change: transform;
 }
 
 .drawerOpen {
   transform: translateX(0);
+  box-shadow: -20px 0 60px rgb(var(--shadow-rgb) / calc(0.9 * var(--shadow-k)));
 }
 
 /* Header */
@@ -58,7 +62,7 @@
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .itemCountBadge {
@@ -84,8 +88,8 @@
 }
 
 .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: rgb(var(--tint-rgb) / 0.1);
+  color: var(--text-primary);
 }
 
 .closeBtn:active {
@@ -169,7 +173,7 @@
   height: 54px;
   border-radius: var(--radius-sm);
   object-fit: cover;
-  background: #08080a;
+  background: var(--bg-media);
   flex-shrink: 0;
 }
 
@@ -197,7 +201,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: #0d0d12;
+  background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
   padding: 0.2rem 0.5rem;
@@ -218,8 +222,8 @@
 }
 
 .qtyBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: rgb(var(--tint-rgb) / 0.1);
+  color: var(--text-primary);
 }
 
 .qtyBtn:active {
@@ -230,7 +234,7 @@
   font-family: var(--font-display);
   font-size: 0.85rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   min-width: 18px;
   text-align: center;
   animation: quantityTick 240ms var(--ease-emphasized);
@@ -245,7 +249,7 @@
   font-family: var(--font-display);
   font-size: 0.95rem;
   font-weight: 800;
-  color: var(--accent-gold-light);
+  color: var(--gold-text-strong);
   min-width: 65px;
   text-align: right;
 }
@@ -285,7 +289,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-gold);
+  color: var(--gold-text);
 }
 
 .typeToggleGroup {
@@ -297,7 +301,7 @@
 .typeBtn {
   padding: 0.6rem;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(var(--tint-rgb) / 0.04);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-size: 0.8rem;
@@ -316,7 +320,7 @@
 .typeBtnActive {
   background: rgba(245, 158, 11, 0.15);
   border-color: var(--accent-gold);
-  color: var(--accent-gold-light);
+  color: var(--gold-text-strong);
 }
 
 .typeBtn:active {
@@ -343,8 +347,8 @@
 
 .inputField {
   width: 100%;
-  background: #0a0a0e;
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   padding: 0.65rem 0.85rem;
   color: var(--text-primary);
@@ -357,8 +361,9 @@
 }
 
 .inputField:focus {
-  border-color: var(--accent-gold);
-  background: #0d0d12;
+  /* gold-text: no claro o dourado de preenchimento some sobre o campo branco */
+  border-color: var(--gold-text);
+  background: var(--bg-input-focus);
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.08);
   outline: none;
 }
@@ -416,7 +421,7 @@
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 900;
-  color: var(--accent-gold-light);
+  color: var(--gold-text-strong);
 }
 
 .checkoutBtn {

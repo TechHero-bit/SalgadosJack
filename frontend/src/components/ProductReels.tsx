@@ -144,6 +144,7 @@ export const ProductReels: React.FC<ProductReelsProps> = ({ product, onClose }) 
   return (
     <div
       className={styles.backdrop}
+      data-theme="dark" /* o player é sempre escuro, em qualquer tema */
       onClick={event => {
         if (event.target === event.currentTarget) onClose();
       }}

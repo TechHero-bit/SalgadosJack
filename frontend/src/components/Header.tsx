@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingBag, Menu as MenuIcon, X } from 'lucide-react';
+import { ShoppingBag, Menu as MenuIcon, X, Sun, Moon } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useTheme } from '../theme/useTheme';
 import styles from './Header.module.css';
 
 export const Header: React.FC = () => {
   const { totalItems, openDrawer } = useCart();
+  const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -50,6 +52,8 @@ export const Header: React.FC = () => {
     <header
       data-motion-header
       data-menu-open={mobileOpen}
+      // foco por teclado dentro do cabeçalho recolhido: traz ele de volta à vista
+      onFocus={() => setHidden(false)}
       className={`${styles.header} ${scrolled ? styles.headerScrolled : ''} ${
         hidden ? styles.headerHidden : ''
       }`}
@@ -93,6 +97,22 @@ export const Header: React.FC = () => {
         </nav>
 
         <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.themeToggle}
+            onClick={event => {
+              const box = event.currentTarget.getBoundingClientRect();
+              toggleTheme({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+            }}
+            aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
+            title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+          >
+            {/* key troca o ícone e reinicia a animação de entrada */}
+            <span key={theme} className={styles.themeIcon} aria-hidden="true">
+              {theme === 'dark' ? <Moon size={18} strokeWidth={2.2} /> : <Sun size={19} strokeWidth={2.2} />}
+            </span>
+          </button>
+
           <button
             onClick={openDrawer}
             className={styles.cartPill}
