@@ -221,6 +221,23 @@
   flex-direction: column;
 }
 
+.packPicker {
+  margin-bottom: 0.9rem;
+}
+
+.specialPackPicker {
+  max-width: 20rem;
+  margin-bottom: 1.25rem;
+}
+
+.priceUnit {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
 .priceAmount {
   font-family: var(--font-display);
   font-size: 1.35rem;

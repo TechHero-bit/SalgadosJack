@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Plus, X } from 'lucide-react';
-import { Product } from '../types';
+import { PackSize, Product } from '../types';
 import { useCart } from '../context/CartContext';
+import { packPrice, packSizesOf } from '../data/products';
+import { PackPicker } from './PackPicker';
 import styles from './ProductReels.module.css';
 
 /** Duração de um ciclo do zoom quando o produto ainda não tem vídeo (ms). */
@@ -12,14 +14,17 @@ const HOLD_DELAY_MS = 220;
 interface ProductReelsProps {
   /** Cada produto abre só o próprio vídeo: não há fila com os outros produtos. */
   product: Product;
+  /** Pacote já escolhido no card, para o Reels abrir no mesmo. */
+  initialPack: PackSize;
   onClose: () => void;
 }
 
 const formatPrice = (val: number) =>
   val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-export const ProductReels: React.FC<ProductReelsProps> = ({ product, onClose }) => {
+export const ProductReels: React.FC<ProductReelsProps> = ({ product, initialPack, onClose }) => {
   const { addToCart } = useCart();
+  const [pack, setPack] = useState<PackSize>(initialPack);
   const [tapPaused, setTapPaused] = useState(false);
   const [holdPaused, setHoldPaused] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -138,7 +143,7 @@ export const ProductReels: React.FC<ProductReelsProps> = ({ product, onClose }) 
 
   const handleAdd = () => {
     onClose();
-    addToCart(product);
+    addToCart(product, pack);
   };
 
   return (
@@ -252,12 +257,22 @@ export const ProductReels: React.FC<ProductReelsProps> = ({ product, onClose }) 
           <h3 className={styles.name}>{product.name}</h3>
 
           <div className={styles.priceRow}>
-            <span className={styles.price}>{formatPrice(product.price)}</span>
-            {product.unit && <span className={styles.unit}>o {product.unit}</span>}
+            <span className={styles.price}>{formatPrice(packPrice(product, pack))}</span>
+            <span className={styles.unit}>{pack} unidades</span>
             <span className={styles.tapHint}>Toque para pausar</span>
           </div>
 
           <p className={styles.description}>{product.description}</p>
+
+          {packSizesOf(product).length > 1 && (
+            <PackPicker
+              sizes={packSizesOf(product)}
+              value={pack}
+              onChange={setPack}
+              productName={product.name}
+              className={styles.packPicker}
+            />
+          )}
 
           <button className={styles.addBtn} onClick={handleAdd}>
             <Plus size={18} strokeWidth={3} />

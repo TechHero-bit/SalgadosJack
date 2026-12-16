@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag, Bike, Store, MessageCircle } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { cartItemKey, cartItemTotal, useCart } from '../context/CartContext';
+import { packPrice } from '../data/products';
 import { OrderFormState } from '../types';
 import styles from './CartDrawer.module.css';
 
@@ -71,7 +72,11 @@ export const CartDrawer: React.FC = () => {
           <div className={styles.headerTitleWrap}>
             <ShoppingBag size={20} color="var(--accent-gold)" />
             <h2 className={styles.drawerTitle}>Sua Sacola Jack</h2>
-            {totalItems > 0 && <span className={styles.itemCountBadge}>{totalItems} itens</span>}
+            {totalItems > 0 && (
+              <span className={styles.itemCountBadge}>
+                {totalItems} {totalItems === 1 ? 'pacote' : 'pacotes'}
+              </span>
+            )}
           </div>
 
           <button
@@ -102,8 +107,10 @@ export const CartDrawer: React.FC = () => {
           ) : (
             <>
               {/* Items List */}
-              {items.map(item => (
-                <div key={item.product.id} className={styles.cartItem}>
+              {items.map(item => {
+                const key = cartItemKey(item);
+                return (
+                <div key={key} className={styles.cartItem}>
                   <img
                     src={item.product.image}
                     alt={item.product.name}
@@ -113,44 +120,44 @@ export const CartDrawer: React.FC = () => {
                   <div className={styles.itemInfo}>
                     <h4 className={styles.itemName}>{item.product.name}</h4>
                     <span className={styles.itemUnitPrice}>
-                      {formatPrice(item.product.price)}
-                      {item.product.unit && ` / ${item.product.unit}`}
+                      Pacote de {item.packSize} un. · {formatPrice(packPrice(item.product, item.packSize))}
                     </span>
                   </div>
 
                   <div className={styles.quantityControls}>
                     <button
-                      onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                      onClick={() => updateQuantity(key, item.quantity - 1)}
                       className={styles.qtyBtn}
-                      aria-label="Diminuir quantidade"
+                      aria-label={`Diminuir pacotes de ${item.product.name}`}
                     >
                       <Minus size={14} />
                     </button>
-                    <span key={`${item.product.id}-${item.quantity}`} className={styles.qtyNumber}>
+                    <span key={`${key}-${item.quantity}`} className={styles.qtyNumber}>
                       {item.quantity}
                     </span>
                     <button
-                      onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                      onClick={() => updateQuantity(key, item.quantity + 1)}
                       className={styles.qtyBtn}
-                      aria-label="Aumentar quantidade"
+                      aria-label={`Aumentar pacotes de ${item.product.name}`}
                     >
                       <Plus size={14} />
                     </button>
                   </div>
 
                   <span className={styles.itemTotal}>
-                    {formatPrice(item.product.price * item.quantity)}
+                    {formatPrice(cartItemTotal(item))}
                   </span>
 
                   <button
-                    onClick={() => removeFromCart(item.product.id)}
+                    onClick={() => removeFromCart(key)}
                     className={styles.deleteBtn}
-                    aria-label={`Remover ${item.product.name}`}
+                    aria-label={`Remover ${item.product.name}, pacote de ${item.packSize}`}
                   >
                     <Trash2 size={16} />
                   </button>
                 </div>
-              ))}
+                );
+              })}
 
               {/* Order Details Form */}
               <form id="orderForm" onSubmit={handleSubmitOrder} className={styles.orderForm}>

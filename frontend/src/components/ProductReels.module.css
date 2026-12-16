@@ -345,6 +345,14 @@
   overflow: hidden;
 }
 
+.packPicker {
+  pointer-events: auto;
+  margin-bottom: 0.75rem;
+  background: rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
 .addBtn {
   pointer-events: auto;
   display: flex;

@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, CartItem, OrderFormState } from '../types';
+import { Product, CartItem, OrderFormState, PackSize } from '../types';
+import { PRODUCTS, isPackSize, packPrice, packSizesOf } from '../data/products';
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addToCart: (product: Product, packSize: PackSize, quantity?: number) => void;
+  removeFromCart: (itemKey: string) => void;
+  updateQuantity: (itemKey: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   subtotal: number;
@@ -18,17 +19,42 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'salgados_jack_cart_v1';
+// v2: itens com pacote (25/50/100). Sacolas antigas (v1) são descartadas.
+const CART_STORAGE_KEY = 'salgados_jack_cart_v2';
+
+/** Um item da sacola é o produto num tamanho de pacote. */
+export const cartItemKey = (item: Pick<CartItem, 'product' | 'packSize'>) =>
+  `${item.product.id}:${item.packSize}`;
+
+export const cartItemTotal = (item: CartItem) =>
+  packPrice(item.product, item.packSize) * item.quantity;
+
+// Relê a sacola salva usando o cardápio atual, para que preços antigos não voltem.
+const loadSavedItems = (): CartItem[] => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
+    if (!Array.isArray(saved)) return [];
+    return saved.flatMap((entry): CartItem[] => {
+      const product = PRODUCTS.find(p => p.id === entry?.product?.id);
+      const quantity = Number(entry?.quantity);
+      if (
+        !product ||
+        !isPackSize(entry.packSize) ||
+        !packSizesOf(product).includes(entry.packSize) ||
+        !Number.isInteger(quantity) ||
+        quantity < 1
+      ) {
+        return [];
+      }
+      return [{ product, packSize: entry.packSize, quantity }];
+    });
+  } catch {
+    return [];
+  }
+};
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [items, setItems] = useState<CartItem[]>(loadSavedItems);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -40,35 +66,32 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [items]);
 
-  const addToCart = (product: Product, quantity: number = 1) => {
+  const addToCart = (product: Product, packSize: PackSize, quantity: number = 1) => {
+    const key = cartItemKey({ product, packSize });
     setItems(current => {
-      const existing = current.find(item => item.product.id === product.id);
+      const existing = current.find(item => cartItemKey(item) === key);
       if (existing) {
         return current.map(item =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
+          cartItemKey(item) === key ? { ...item, quantity: item.quantity + quantity } : item
         );
       }
-      return [...current, { product, quantity }];
+      return [...current, { product, packSize, quantity }];
     });
     // Give tactile feedback by opening drawer or showing toast
     setIsDrawerOpen(true);
   };
 
-  const removeFromCart = (productId: string) => {
-    setItems(current => current.filter(item => item.product.id !== productId));
+  const removeFromCart = (itemKey: string) => {
+    setItems(current => current.filter(item => cartItemKey(item) !== itemKey));
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (itemKey: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(itemKey);
       return;
     }
     setItems(current =>
-      current.map(item =>
-        item.product.id === productId ? { ...item, quantity } : item
-      )
+      current.map(item => (cartItemKey(item) === itemKey ? { ...item, quantity } : item))
     );
   };
 
@@ -78,10 +101,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
-  );
+  const subtotal = items.reduce((sum, item) => sum + cartItemTotal(item), 0);
 
   const openDrawer = () => setIsDrawerOpen(true);
   const closeDrawer = () => setIsDrawerOpen(false);
@@ -99,12 +119,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const itemsSummary = items
       .map(
         item =>
-          `• ${
-            item.product.unit
-              ? `${item.quantity} ${item.product.unit}${item.quantity > 1 ? 's' : ''} de`
-              : `${item.quantity}x`
-          } *${item.product.name}* — ${formattedCurrency(
-            item.product.price * item.quantity
+          `• ${item.quantity}x *${item.product.name}* (pacote de ${item.packSize} un.) — ${formattedCurrency(
+            cartItemTotal(item)
           )}`
       )
       .join('\n');
