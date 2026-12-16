@@ -64,6 +64,8 @@
   --accent-crimson: #c5221f;
   --accent-crimson-hover: #b01c19;
   --accent-crimson-rgb: 197, 34, 31;
+  /* vermelho como texto: mais claro no escuro para passar 4,5:1 */
+  --crimson-text: #f05a4f;
 
   --accent-orange: #f97316;
   --accent-emerald: #10b981;
@@ -128,6 +130,7 @@
   --gradient-gold-text: linear-gradient(135deg, #b45309 0%, #c2410c 60%, #9a3412 100%);
 
   --whatsapp-text: #166534;
+  --crimson-text: #c5221f;
 
   --shadow-sm: 0 2px 8px rgba(70, 45, 15, 0.08);
   --shadow-md: 0 8px 24px rgba(70, 45, 15, 0.12);
@@ -138,8 +141,10 @@
 
 :root {
   /* Typography Scale */
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* menu, botões, tags e abas: em tamanho pequeno a fonte de texto fica mais nítida */
+  --font-ui: var(--font-body);
 
   --text-xs: clamp(0.7rem, 0.75vw, 0.8rem);
   --text-sm: clamp(0.82rem, 0.85vw, 0.9rem);

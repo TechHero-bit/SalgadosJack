@@ -193,6 +193,7 @@
 
 .itemUnitPrice {
   font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   margin-top: 0.15rem;
 }
@@ -231,7 +232,7 @@
 }
 
 .qtyNumber {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: 0.85rem;
   font-weight: 800;
   color: var(--text-primary);
@@ -249,6 +250,8 @@
   font-family: var(--font-display);
   font-size: 0.95rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
   color: var(--gold-text-strong);
   min-width: 65px;
   text-align: right;
@@ -261,7 +264,7 @@
 }
 
 .deleteBtn:hover {
-  color: var(--accent-crimson);
+  color: var(--crimson-text);
 }
 
 .deleteBtn:active {
@@ -284,7 +287,7 @@
 }
 
 .formSectionTitle {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -420,7 +423,9 @@
 .subtotalAmount {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 900;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
   color: var(--gold-text-strong);
 }
 
@@ -454,5 +459,5 @@
 }
 
 .clearCartBtn:hover {
-  color: var(--accent-crimson);
+  color: var(--crimson-text);
 }
