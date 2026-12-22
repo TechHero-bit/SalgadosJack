@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ShoppingBag, Menu as MenuIcon, X, Sun, Moon } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useTheme } from '../theme/useTheme';
@@ -10,6 +10,7 @@ export const Header: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -36,7 +37,9 @@ export const Header: React.FC = () => {
     if (!mobileOpen) return;
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      menuBtnRef.current?.focus();
     };
 
     window.addEventListener('keydown', handleEscape);
@@ -54,6 +57,12 @@ export const Header: React.FC = () => {
       data-menu-open={mobileOpen}
       // foco por teclado dentro do cabeçalho recolhido: traz ele de volta à vista
       onFocus={() => setHidden(false)}
+      // o Tab saiu do cabeçalho: fecha o menu para não cobrir o que recebeu o foco
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setMobileOpen(false);
+        }
+      }}
       className={`${styles.header} ${scrolled ? styles.headerScrolled : ''} ${
         hidden ? styles.headerHidden : ''
       }`}
@@ -127,6 +136,7 @@ export const Header: React.FC = () => {
           </button>
 
           <button
+            ref={menuBtnRef}
             className={styles.mobileMenuBtn}
             onClick={toggleMobileMenu}
             aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
@@ -141,6 +151,7 @@ export const Header: React.FC = () => {
       <div
         className={`${styles.mobileOverlay} ${mobileOpen ? styles.mobileOverlayOpen : ''}`}
         aria-hidden={!mobileOpen}
+        inert={!mobileOpen} /* fechado, sai da ordem do Tab */
       >
         <ul className={styles.mobileLinksList}>
           <li>

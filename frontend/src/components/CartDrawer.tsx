@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag, Bike, Store, MessageCircle } from 'lucide-react';
 import { cartItemKey, cartItemTotal, useCart } from '../context/CartContext';
 import { packPrice } from '../data/products';
 import { OrderFormState } from '../types';
+import { trapTab } from './trapTab';
 import styles from './CartDrawer.module.css';
 
 export const CartDrawer: React.FC = () => {
@@ -17,6 +18,12 @@ export const CartDrawer: React.FC = () => {
     clearCart,
     sendOrderViaWhatsApp
   } = useCart();
+
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  // sempre a versão atual, sem refazer o efeito de foco a cada mudança na sacola
+  const closeDrawerRef = useRef(closeDrawer);
+  closeDrawerRef.current = closeDrawer;
 
   const [formState, setFormState] = useState<OrderFormState>({
     customerName: '',
@@ -38,16 +45,21 @@ export const CartDrawer: React.FC = () => {
     window.dispatchEvent(new CustomEvent('motion:scroll-lock', { detail: isDrawerOpen }));
     if (!isDrawerOpen) return;
 
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeDrawer();
+    const previousFocus = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus({ preventScroll: true });
+
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeDrawerRef.current();
+      else trapTab(event, drawerRef.current);
     };
 
-    window.addEventListener('keydown', handleEscape);
+    window.addEventListener('keydown', handleKey);
     return () => {
-      window.removeEventListener('keydown', handleEscape);
+      window.removeEventListener('keydown', handleKey);
       window.dispatchEvent(new CustomEvent('motion:scroll-lock', { detail: false }));
+      previousFocus?.focus?.({ preventScroll: true });
     };
-  }, [closeDrawer, isDrawerOpen]);
+  }, [isDrawerOpen]);
 
   return (
     <>
@@ -60,9 +72,11 @@ export const CartDrawer: React.FC = () => {
 
       {/* Drawer panel */}
       <aside
+        ref={drawerRef}
         className={`${styles.drawer} ${isDrawerOpen ? styles.drawerOpen : ''}`}
         aria-label="Sacola de Pedidos"
         aria-hidden={!isDrawerOpen}
+        inert={!isDrawerOpen} /* fechada, sai da ordem do Tab */
         aria-modal="true"
         role="dialog"
         data-lenis-prevent
@@ -80,6 +94,7 @@ export const CartDrawer: React.FC = () => {
           </div>
 
           <button
+            ref={closeBtnRef}
             onClick={closeDrawer}
             className={styles.closeBtn}
             aria-label="Fechar sacola de compras"

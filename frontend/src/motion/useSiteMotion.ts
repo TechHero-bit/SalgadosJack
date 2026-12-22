@@ -71,6 +71,19 @@ export const useSiteMotion = (rootRef: MotionRoot) => {
 
     anchorLinks.forEach(link => link.addEventListener('click', handleAnchorClick));
 
+    // foco por teclado num bloco ainda não revelado: mostra na hora, sem esperar a rolagem
+    const focusReveal = new AbortController();
+    const revealOnFocus = (block: Element, tween: gsap.core.Tween) => {
+      block.addEventListener(
+        'focusin',
+        () => {
+          tween.scrollTrigger?.kill();
+          tween.progress(1);
+        },
+        { once: true, signal: focusReveal.signal }
+      );
+    };
+
     let responsiveMotion: ReturnType<typeof gsap.matchMedia> | undefined;
     const context = gsap.context(() => {
       const header = root.querySelector(SELECTORS.header);
@@ -149,20 +162,22 @@ export const useSiteMotion = (rootRef: MotionRoot) => {
         const items = Array.from(list.querySelectorAll<HTMLElement>(`:scope > ${SELECTORS.item}`));
         if (!items.length) return;
 
-        gsap.from(items, {
+        const tween = gsap.from(items, {
           y: compactMotion ? 20 : 34,
           scale: 0.985,
-          autoAlpha: 0,
+          // opacity, não autoAlpha: com visibility hidden o Tab pularia os itens ainda não revelados
+          opacity: 0,
           duration: compactMotion ? 0.58 : 0.72,
           stagger: compactMotion ? 0.055 : 0.075,
           ease: 'power4.out',
-          clearProps: 'transform,opacity,visibility',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: list,
             start: 'top 84%',
             once: true
           }
         });
+        revealOnFocus(list, tween);
       });
 
       gsap.utils.toArray<HTMLElement>(SELECTORS.image, root).forEach(frame => {
@@ -183,9 +198,9 @@ export const useSiteMotion = (rootRef: MotionRoot) => {
       const specialBanner = root.querySelector('[data-motion-special]');
       if (specialBanner) {
         const specialParts = Array.from(specialBanner.querySelectorAll<HTMLElement>('[data-motion-part]'));
-        gsap.from(specialParts, {
+        const tween = gsap.from(specialParts, {
           x: 28,
-          autoAlpha: 0,
+          opacity: 0,
           duration: 0.68,
           stagger: 0.07,
           ease: 'power4.out',
@@ -195,14 +210,15 @@ export const useSiteMotion = (rootRef: MotionRoot) => {
             once: true
           }
         });
+        revealOnFocus(specialBanner, tween);
       }
 
       const footer = root.querySelector('[data-motion-footer]');
       if (footer) {
         const footerGroups = Array.from(footer.querySelectorAll<HTMLElement>('[data-motion-footer-group]'));
-        gsap.from(footerGroups, {
+        const tween = gsap.from(footerGroups, {
           y: 26,
-          autoAlpha: 0,
+          opacity: 0,
           duration: 0.7,
           stagger: 0.08,
           ease: 'power3.out',
@@ -212,6 +228,7 @@ export const useSiteMotion = (rootRef: MotionRoot) => {
             once: true
           }
         });
+        revealOnFocus(footer, tween);
       }
 
       responsiveMotion = gsap.matchMedia();
@@ -400,6 +417,7 @@ export const useSiteMotion = (rootRef: MotionRoot) => {
       anchorLinks.forEach(link => link.removeEventListener('click', handleAnchorClick));
       window.removeEventListener('motion:scroll-lock', handleScrollLock);
       window.removeEventListener('motion:scroll-to', handleScrollRequest);
+      focusReveal.abort();
       responsiveMotion?.revert();
       context.revert();
       lenis.off('scroll', updateScrollTrigger);

@@ -112,8 +112,10 @@
 }
 
 .playOverlay:focus-visible {
-  outline: 2px solid var(--accent-gold);
-  outline-offset: -2px;
+  /* dourado com anel escuro por dentro: aparece sobre qualquer imagem */
+  outline: 3px solid var(--accent-gold);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px #08080a;
 }
 
 .durationPill {

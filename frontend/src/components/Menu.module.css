@@ -114,6 +114,22 @@
   cursor: pointer;
 }
 
+/* contorno por dentro: o card corta o que passa da borda.
+   Dourado com anel escuro, para aparecer sobre qualquer foto. */
+.cardImageWrapper:focus-visible {
+  outline: none;
+}
+
+.cardImageWrapper:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  outline: 3px solid var(--accent-gold);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px #08080a;
+  pointer-events: none;
+}
+
 .reelsBadge {
   position: absolute;
   right: 0.75rem;

@@ -4,6 +4,7 @@ import { PackSize, Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { packPrice, packSizesOf } from '../data/products';
 import { PackPicker } from './PackPicker';
+import { trapTab } from './trapTab';
 import styles from './ProductReels.module.css';
 
 /** Duração de um ciclo do zoom quando o produto ainda não tem vídeo (ms). */
@@ -65,21 +66,8 @@ export const ProductReels: React.FC<ProductReelsProps> = ({ product, initialPack
       if (event.key === ' ' && !onControl) {
         event.preventDefault();
         setTapPaused(p => !p);
-      } else if (event.key === 'Tab') {
-        // Mantém o foco dentro do modal
-        const focusables = dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])');
-        if (!focusables || focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement;
-        const inside = dialogRef.current?.contains(active);
-        if (event.shiftKey && (active === first || !inside)) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && (active === last || !inside)) {
-          event.preventDefault();
-          first.focus();
-        }
+      } else {
+        trapTab(event, dialogRef.current);
       }
     };
     window.addEventListener('keydown', handleKey);
