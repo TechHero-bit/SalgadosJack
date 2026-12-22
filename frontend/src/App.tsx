@@ -20,8 +20,8 @@ export const App: React.FC = () => {
         <main>
           <Hero />
           <Menu />
-          <KitchenStory />
           <Reviews />
+          <KitchenStory />
         </main>
         <Footer />
         <CartDrawer />
