@@ -200,7 +200,7 @@ export const CartDrawer: React.FC = () => {
                   <div className={styles.deliveryFields}>
                     <input
                       type="text"
-                      placeholder="Endereço de entrega (Rua, Número, Apto)"
+                      placeholder="Endereço (rua, número, apto)"
                       value={formState.address}
                       onChange={e => setFormState(s => ({ ...s, address: e.target.value }))}
                       className={styles.inputField}
