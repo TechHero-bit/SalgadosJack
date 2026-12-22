@@ -5,8 +5,8 @@ export interface Product {
   name: string;
   category: Exclude<ProductCategory, 'todos'>;
   categoryLabel: string;
-  /** Tabela de preço do produto: define o valor de cada pacote (ver PACK_PRICES). */
-  priceTier: PriceTier;
+  /** Preço de uma unidade; o pacote custa unidade x quantidade (ver packPrice). */
+  unitPrice: number;
   description: string;
   image: string;
   /** Vídeo vertical (9:16) opcional para o Reels; sem ele, a foto ganha zoom animado. */
@@ -16,8 +16,6 @@ export interface Product {
   /** Pacotes que o cliente pode escolher; sem isto, vale PACK_SIZES. */
   packSizes?: readonly PackSize[];
 }
-
-export type PriceTier = 'classico' | 'especial';
 
 /** Quantidade de salgados em cada pacote vendido. */
 export type PackSize = 25 | 50 | 100;
