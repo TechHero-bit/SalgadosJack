@@ -12,7 +12,7 @@
     <!-- fundo e color-scheme já na 1ª pintura, antes do CSS do app carregar -->
     <style>
       html[data-theme='dark'] { background: #08080a; color-scheme: dark; }
-      html[data-theme='light'] { background: #faf6ee; color-scheme: light; }
+      html[data-theme='light'] { background: #f6ecd7; color-scheme: light; }
     </style>
     <!-- Tema antes da 1ª pintura (evita piscar): escolha salva, senão o tema do sistema.
          Mesma chave e cores de src/theme/useTheme.ts -->
@@ -27,7 +27,7 @@
         }
         document.documentElement.dataset.theme = theme;
         if (theme === 'light') {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#faf6ee');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6ecd7');
         }
       })();
     </script>

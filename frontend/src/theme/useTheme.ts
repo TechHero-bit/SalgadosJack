@@ -5,7 +5,7 @@ export type Theme = 'light' | 'dark';
 
 // mesma chave e cores do script inline do index.html, que aplica o tema antes da 1ª pintura
 const STORAGE_KEY = 'sj-theme';
-const META_COLOR: Record<Theme, string> = { dark: '#08080a', light: '#faf6ee' };
+const META_COLOR: Record<Theme, string> = { dark: '#08080a', light: '#f6ecd7' };
 
 const REVEAL_MS = 700;
 const REVEAL_EASING = 'cubic-bezier(0.45, 0, 0.15, 1)';

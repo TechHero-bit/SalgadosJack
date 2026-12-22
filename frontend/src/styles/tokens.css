@@ -83,26 +83,26 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg-canvas: #faf6ee;
-  --bg-surface-1: #f3ece0;
-  --bg-surface-2: #fffdf9;
-  --bg-surface-3: #ebe2d3;
-  --bg-card: rgba(255, 253, 249, 0.9);
-  --bg-glass: rgba(250, 246, 238, 0.8);
-  --bg-glass-heavy: rgba(250, 246, 238, 0.94);
-  --bg-header: rgba(250, 246, 238, 0.82);
-  --bg-header-scrolled: rgba(255, 252, 246, 0.94);
-  --bg-mobile-menu: rgba(255, 252, 246, 0.98);
-  --bg-footer: #efe7da;
-  --bg-inset: #f5efe5;
-  --bg-input: #ffffff;
-  --bg-input-focus: #ffffff;
+  --bg-canvas: #f6ecd7;
+  --bg-surface-1: #f0e3ca;
+  --bg-surface-2: #fdf7ea;
+  --bg-surface-3: #e6d7ba;
+  --bg-card: rgba(253, 247, 234, 0.9);
+  --bg-glass: rgba(246, 236, 215, 0.8);
+  --bg-glass-heavy: rgba(246, 236, 215, 0.94);
+  --bg-header: rgba(246, 236, 215, 0.82);
+  --bg-header-scrolled: rgba(250, 242, 225, 0.94);
+  --bg-mobile-menu: rgba(250, 242, 225, 0.98);
+  --bg-footer: #eadbbf;
+  --bg-inset: #f3e8d2;
+  --bg-input: #fffaf0;
+  --bg-input-focus: #fffdf8;
   /* 3:1 contra o campo, para o contorno ser identificável (WCAG 1.4.11) */
-  --border-input: #968a7b;
-  --bg-media: #ebe2d3;
-  --bg-kitchen: linear-gradient(180deg, #faf6ee 0%, #f1e9dc 100%);
-  --bg-special-banner: linear-gradient(135deg, #fffaf1 0%, #fbedd3 100%);
-  --bg-mascot-banner: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(255, 253, 249, 0.95) 100%);
+  --border-input: #8a7d6c;
+  --bg-media: #e6d7ba;
+  --bg-kitchen: linear-gradient(180deg, #f6ecd7 0%, #eddfc4 100%);
+  --bg-special-banner: linear-gradient(135deg, #fdf3df 0%, #f8e3bd 100%);
+  --bg-mascot-banner: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(253, 247, 234, 0.95) 100%);
   --bg-tab-active: #241c14;
   --scrim: rgba(36, 24, 12, 0.42);
   --body-glow:
@@ -122,11 +122,11 @@
 
   --text-primary: #1f1812;
   --text-secondary: #4a3f34;
-  --text-muted: #73665a;
+  --text-muted: #675a4d;
   --text-inverse: #08080a;
 
-  --gold-text: #a94d08;
-  --gold-text-strong: #9a4408;
+  --gold-text: #9a4408;
+  --gold-text-strong: #8f3f07;
   --gradient-gold-text: linear-gradient(135deg, #b45309 0%, #c2410c 60%, #9a3412 100%);
 
   --whatsapp-text: #166534;
