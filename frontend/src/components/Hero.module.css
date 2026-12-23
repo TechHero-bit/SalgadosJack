@@ -259,7 +259,7 @@
 
 .ctaGroup {
   display: flex;
-  align-items: center;
+  align-items: stretch; /* os dois botões com a mesma altura */
   gap: 1.25rem;
   flex-wrap: wrap;
   margin-bottom: 3rem;
@@ -421,6 +421,7 @@
 
   .primaryCta,
   .whatsappCta {
+    flex: 1 1 auto; /* preenchem a linha, lado a lado ou empilhados */
     padding: 0.9rem 1.35rem;
   }
 
