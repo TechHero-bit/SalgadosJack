@@ -5,7 +5,7 @@ import { useTheme } from '../theme/useTheme';
 import styles from './Header.module.css';
 
 export const Header: React.FC = () => {
-  const { totalItems, openDrawer } = useCart();
+  const { totalUnits, openDrawer } = useCart();
   const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -125,13 +125,13 @@ export const Header: React.FC = () => {
           <button
             onClick={openDrawer}
             className={styles.cartPill}
-            aria-label={`Abrir sacola com ${totalItems} itens`}
+            aria-label={`Abrir sacola com ${totalUnits} unidades`}
             data-magnetic
           >
             <span className={styles.cartPillInner} data-magnetic-inner>
               <ShoppingBag size={18} strokeWidth={2.4} />
               <span className={styles.cartLabel}>Pedido</span>
-              {totalItems > 0 && <span className={styles.badgeCount}>{totalItems}</span>}
+              {totalUnits > 0 && <span className={styles.badgeCount}>{totalUnits}</span>}
             </span>
           </button>
 

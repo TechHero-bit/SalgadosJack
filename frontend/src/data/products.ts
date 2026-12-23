@@ -1,26 +1,7 @@
-import { PackSize, PriceTier, Product } from '../types';
+import { PriceTier, Product } from '../types';
 
-// Venda em pacotes de 25 (compra mínima), 50 ou 100 unidades. Preços das notas de pedido do
-// cliente (19 e 21/12/2026): clássicos 100 = R$ 74; mini pastéis 50 = R$ 45 e 100 = R$ 84.
-// PROVISÓRIO, até o cliente confirmar: clássicos 25 e 50 (a R$ 0,74 a unidade), especiais 25
-// (a R$ 0,90) e churros, que não aparecem nas notas e seguem o preço dos mini pastéis.
 // Cada produto tem o próprio vídeo vertical em /assets/reels/<id>.mp4
 // (gerado por frontend/media/reels-src/render_reels.py).
-export const PACK_SIZES: readonly PackSize[] = [25, 50, 100];
-
-export const PACK_PRICES: Record<PriceTier, Record<PackSize, number>> = {
-  classico: { 25: 18.5, 50: 37, 100: 74 },
-  especial: { 25: 22.5, 50: 45, 100: 84 }
-};
-
-export const packSizesOf = (product: Product): readonly PackSize[] =>
-  product.packSizes ?? PACK_SIZES;
-
-export const packPrice = (product: Product, size: PackSize): number =>
-  PACK_PRICES[product.priceTier][size];
-
-export const isPackSize = (value: unknown): value is PackSize =>
-  PACK_SIZES.includes(value as PackSize);
 
 const CLASSICO: PriceTier = 'classico';
 const ESPECIAL: PriceTier = 'especial';
@@ -207,7 +188,7 @@ export const PRODUCTS: Product[] = [
     image: '/assets/produtos/cento-misto.jpg',
     video: '/assets/reels/cento-misto-classico.mp4',
     isSpecial: true,
-    packSizes: [100]
+    soldBy: 100
   }
 ];
 

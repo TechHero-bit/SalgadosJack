@@ -6,6 +6,7 @@ import { Menu } from './components/Menu';
 import { KitchenStory } from './components/KitchenStory';
 import { Reviews } from './components/Reviews';
 import { Footer } from './components/Footer';
+import { OrderBar } from './components/OrderBar';
 import { CartDrawer } from './components/CartDrawer';
 import { useSiteMotion } from './motion/useSiteMotion';
 
@@ -24,6 +25,7 @@ export const App: React.FC = () => {
           <KitchenStory />
         </main>
         <Footer />
+        <OrderBar />
         <CartDrawer />
       </div>
     </CartProvider>

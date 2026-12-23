@@ -2,24 +2,20 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Play, Plus } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PRODUCTS, CATEGORIES, packPrice, packSizesOf } from '../data/products';
-import { PackSize, Product, ProductCategory } from '../types';
+import { PRODUCTS, CATEGORIES } from '../data/products';
+import { PACK_PRICES, PACK_SIZES, TIERS, formatPrice, tierPrice } from '../data/pricing';
+import { Product, ProductCategory } from '../types';
 import { useCart } from '../context/CartContext';
 import { ProductReels } from './ProductReels';
-import { PackPicker } from './PackPicker';
+import { QuantityStepper } from './QuantityStepper';
 import styles from './Menu.module.css';
 
 export const Menu: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<ProductCategory>('todos');
   const previousCategory = useRef<ProductCategory>(activeCategory);
-  const productsGridRef = useRef<HTMLDivElement>(null);
-  const { addToCart } = useCart();
+  const groupsRef = useRef<HTMLDivElement>(null);
+  const { addToCart, quantityOf, tierTotals } = useCart();
   const [reelsProduct, setReelsProduct] = useState<Product | null>(null);
-  // Pacote escolhido em cada card; começa no menor que o produto oferece.
-  const [chosenPacks, setChosenPacks] = useState<Record<string, PackSize>>({});
-  const packOf = (product: Product) => chosenPacks[product.id] ?? packSizesOf(product)[0];
-  const choosePack = (product: Product, size: PackSize) =>
-    setChosenPacks(current => ({ ...current, [product.id]: size }));
 
   const filteredProducts = PRODUCTS.filter(product => {
     // isSpecial items are shown only in the highlight banner below the grid
@@ -29,9 +25,7 @@ export const Menu: React.FC = () => {
   });
 
   const specialPartyBox = PRODUCTS.find(p => p.isSpecial);
-
-  const formatPrice = (val: number) =>
-    val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const specialUnits = specialPartyBox?.soldBy ?? PACK_SIZES[0];
 
   useLayoutEffect(() => {
     if (previousCategory.current === activeCategory) return;
@@ -39,10 +33,9 @@ export const Menu: React.FC = () => {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const grid = productsGridRef.current;
-    if (!grid) return;
+    const cards = groupsRef.current?.querySelectorAll('article');
+    if (!cards?.length) return;
 
-    const cards = Array.from(grid.children);
     const animation = gsap.fromTo(
       cards,
       { y: 18, scale: 0.985, autoAlpha: 0 },
@@ -73,6 +66,10 @@ export const Menu: React.FC = () => {
             <h2 className="section-title">
               Escolha o seu <span className="text-gold">Favorito.</span>
             </h2>
+            <p className={styles.menuHint} data-motion-copy>
+              Escolha a quantidade de cada sabor. O preço vale pelo total da categoria, então pode
+              misturar à vontade.
+            </p>
           </div>
 
           <div className={styles.tabsList} role="tablist" aria-label="Categorias do cardápio" data-motion-list>
@@ -93,61 +90,81 @@ export const Menu: React.FC = () => {
           </div>
         </div>
 
-        {/* Regular Products Grid */}
-        <div ref={productsGridRef} className={styles.productsGrid} data-motion-list>
-          {filteredProducts.map(product => {
-            const pack = packOf(product);
+        {/* Produtos por categoria de preço: a quantidade soma dentro de cada uma */}
+        <div ref={groupsRef}>
+          {TIERS.map(tier => {
+            const products = filteredProducts.filter(p => p.priceTier === tier.id);
+            if (products.length === 0) return null;
+            const chosen = tierTotals.find(total => total.id === tier.id);
             return (
-            <article key={product.id} className={styles.card} data-motion-item data-cursor-card>
-              <button
-                type="button"
-                className={styles.cardImageWrapper}
-                onClick={() => setReelsProduct(product)}
-                aria-label={`Ver ${product.name} em vídeo`}
-              >
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className={styles.cardImage}
-                  loading="lazy"
-                />
-                {product.badge && <span className={styles.cardBadge}>{product.badge}</span>}
-                <span className={styles.reelsBadge} aria-hidden>
-                  <Play size={12} fill="currentColor" />
-                  Reels
-                </span>
-              </button>
-
-              <div className={styles.cardBody}>
-                <span className={styles.categoryTag}>{product.categoryLabel}</span>
-                <h3 className={styles.cardTitle}>{product.name}</h3>
-                <p className={styles.cardDescription}>{product.description}</p>
-
-                <PackPicker
-                  sizes={packSizesOf(product)}
-                  value={pack}
-                  onChange={size => choosePack(product, size)}
-                  productName={product.name}
-                  className={styles.packPicker}
-                />
-
-                <div className={styles.cardFooter}>
-                  <div className={styles.priceWrapper}>
-                    <span className={styles.priceAmount}>{formatPrice(packPrice(product, pack))}</span>
-                    <span className={styles.priceUnit}>{pack} unidades</span>
-                  </div>
-
-                  <button
-                    onClick={() => addToCart(product, pack)}
-                    className={styles.addBtn}
-                    aria-label={`Adicionar ${product.name}, pacote de ${pack} unidades, à sacola`}
-                    title="Adicionar à sacola"
-                  >
-                    <Plus size={22} strokeWidth={2.5} />
-                  </button>
+              <section key={tier.id} className={styles.tierGroup} aria-labelledby={`tier-${tier.id}`}>
+                <div className={styles.tierHeader}>
+                  <h3 id={`tier-${tier.id}`} className={styles.tierTitle}>
+                    {tier.label}
+                    {tier.note && <small className={styles.tierNote}>{tier.note}</small>}
+                  </h3>
+                  {chosen && (
+                    <span className={styles.tierChosen}>
+                      {chosen.units} un. · {formatPrice(chosen.price)}
+                    </span>
+                  )}
                 </div>
-              </div>
-            </article>
+
+                <ul className={styles.packList} aria-label={`Preços de ${tier.label} por quantidade`}>
+                  {PACK_SIZES.map((size, index) => (
+                    <li key={size} className={styles.pack}>
+                      <span className={styles.packSize}>{size} un.</span>
+                      <span className={styles.packPrice}>{formatPrice(PACK_PRICES[tier.id][index])}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className={styles.productsGrid} data-motion-list>
+                  {products.map(product => (
+                    <article
+                      key={product.id}
+                      className={`${styles.card} ${quantityOf(product) > 0 ? styles.cardChosen : ''}`}
+                      data-motion-item
+                      data-cursor-card
+                    >
+                      <button
+                        type="button"
+                        className={styles.cardImageWrapper}
+                        onClick={() => setReelsProduct(product)}
+                        aria-label={`Ver ${product.name} em vídeo`}
+                      >
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className={styles.cardImage}
+                          loading="lazy"
+                        />
+                        {product.badge && <span className={styles.cardBadge}>{product.badge}</span>}
+                        <span className={styles.reelsBadge} aria-hidden>
+                          <Play size={12} fill="currentColor" />
+                          Reels
+                        </span>
+                      </button>
+
+                      <div className={styles.cardBody}>
+                        <span className={styles.categoryTag}>{product.categoryLabel}</span>
+                        <h4 className={styles.cardTitle}>{product.name}</h4>
+                        <p className={styles.cardDescription}>{product.description}</p>
+
+                        <div className={styles.cardFooter}>
+                          <div className={styles.priceWrapper}>
+                            <span className={styles.priceAmount}>
+                              {formatPrice(tierPrice(product.priceTier, PACK_SIZES[0]))}
+                            </span>
+                            <span className={styles.priceUnit}>{PACK_SIZES[0]} unidades</span>
+                          </div>
+                          <QuantityStepper product={product} />
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
             );
           })}
         </div>
@@ -185,26 +202,16 @@ export const Menu: React.FC = () => {
               <h3 className={styles.specialTitle} data-motion-part>{specialPartyBox.name}</h3>
               <p className={styles.specialDesc} data-motion-part>{specialPartyBox.description}</p>
 
-              {packSizesOf(specialPartyBox).length > 1 && (
-                <PackPicker
-                  sizes={packSizesOf(specialPartyBox)}
-                  value={packOf(specialPartyBox)}
-                  onChange={size => choosePack(specialPartyBox, size)}
-                  productName={specialPartyBox.name}
-                  className={styles.specialPackPicker}
-                />
-              )}
-
               <div className={styles.specialActionRow} data-motion-part>
                 <div className={styles.priceWrapper}>
                   <span className={styles.specialPrice}>
-                    {formatPrice(packPrice(specialPartyBox, packOf(specialPartyBox)))}
+                    {formatPrice(tierPrice(specialPartyBox.priceTier, specialUnits))}
                   </span>
-                  <span className={styles.priceUnit}>{packOf(specialPartyBox)} unidades</span>
+                  <span className={styles.priceUnit}>{specialUnits} unidades</span>
                 </div>
 
                 <button
-                  onClick={() => addToCart(specialPartyBox, packOf(specialPartyBox))}
+                  onClick={() => addToCart(specialPartyBox, specialUnits)}
                   className={`btn ${styles.specialAddBtn}`}
                   data-magnetic
                 >
@@ -222,7 +229,6 @@ export const Menu: React.FC = () => {
       {reelsProduct && (
         <ProductReels
           product={reelsProduct}
-          initialPack={packOf(reelsProduct)}
           onClose={() => setReelsProduct(null)}
         />
       )}

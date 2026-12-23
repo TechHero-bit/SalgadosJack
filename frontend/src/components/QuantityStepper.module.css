@@ -1,0 +1,55 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-inset);
+}
+
+.btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  color: #0c0c0f;
+  touch-action: manipulation;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--accent-gold-light);
+  }
+}
+
+.btn:active {
+  transform: scale(0.9);
+}
+
+.input {
+  width: 3.1rem;
+  min-width: 0;
+  padding: 0.35rem 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  /* abaixo de 16px o iPhone dá zoom na página ao tocar no campo */
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 0;
+}

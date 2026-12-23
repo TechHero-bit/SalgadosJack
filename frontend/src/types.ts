@@ -5,7 +5,7 @@ export interface Product {
   name: string;
   category: Exclude<ProductCategory, 'todos'>;
   categoryLabel: string;
-  /** Tabela de preço do produto: define o valor de cada pacote (ver PACK_PRICES). */
+  /** Tabela de preço do produto: o preço sai do total da categoria (ver pricing.ts). */
   priceTier: PriceTier;
   description: string;
   image: string;
@@ -13,19 +13,15 @@ export interface Product {
   video?: string;
   badge?: string;
   isSpecial?: boolean;
-  /** Pacotes que o cliente pode escolher; sem isto, vale PACK_SIZES. */
-  packSizes?: readonly PackSize[];
+  /** Vendido só em múltiplos desta quantidade (ex.: o cento misto, de 100 em 100). */
+  soldBy?: number;
 }
 
 export type PriceTier = 'classico' | 'especial';
 
-/** Quantidade de salgados em cada pacote vendido. */
-export type PackSize = 25 | 50 | 100;
-
 export interface CartItem {
   product: Product;
-  packSize: PackSize;
-  /** Quantos pacotes desse tamanho. */
+  /** Unidades (salgados), não pacotes. */
   quantity: number;
 }
 

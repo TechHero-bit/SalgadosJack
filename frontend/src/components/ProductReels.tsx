@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pause, Plus, X } from 'lucide-react';
-import { PackSize, Product } from '../types';
+import { Pause, Plus, ShoppingBag, X } from 'lucide-react';
+import { Product } from '../types';
 import { useCart } from '../context/CartContext';
-import { packPrice, packSizesOf } from '../data/products';
-import { PackPicker } from './PackPicker';
+import { PACK_SIZES, formatPrice, tierPrice } from '../data/pricing';
+import { QuantityStepper } from './QuantityStepper';
 import { trapTab } from './trapTab';
 import styles from './ProductReels.module.css';
 
@@ -15,17 +15,13 @@ const HOLD_DELAY_MS = 220;
 interface ProductReelsProps {
   /** Cada produto abre só o próprio vídeo: não há fila com os outros produtos. */
   product: Product;
-  /** Pacote já escolhido no card, para o Reels abrir no mesmo. */
-  initialPack: PackSize;
   onClose: () => void;
 }
 
-const formatPrice = (val: number) =>
-  val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-export const ProductReels: React.FC<ProductReelsProps> = ({ product, initialPack, onClose }) => {
-  const { addToCart } = useCart();
-  const [pack, setPack] = useState<PackSize>(initialPack);
+export const ProductReels: React.FC<ProductReelsProps> = ({ product, onClose }) => {
+  const { addToCart, openDrawer, quantityOf } = useCart();
+  const inCart = quantityOf(product) > 0;
+  const pack = product.soldBy ?? PACK_SIZES[0];
   const [tapPaused, setTapPaused] = useState(false);
   const [holdPaused, setHoldPaused] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -129,9 +125,10 @@ export const ProductReels: React.FC<ProductReelsProps> = ({ product, initialPack
     setHoldPaused(false);
   };
 
-  const handleAdd = () => {
+  const handleMainAction = () => {
     onClose();
-    addToCart(product, pack);
+    if (inCart) openDrawer();
+    else addToCart(product, pack);
   };
 
   return (
@@ -245,27 +242,20 @@ export const ProductReels: React.FC<ProductReelsProps> = ({ product, initialPack
           <h3 className={styles.name}>{product.name}</h3>
 
           <div className={styles.priceRow}>
-            <span className={styles.price}>{formatPrice(packPrice(product, pack))}</span>
+            <span className={styles.price}>{formatPrice(tierPrice(product.priceTier, pack))}</span>
             <span className={styles.unit}>{pack} unidades</span>
             <span className={styles.tapHint}>Toque para pausar</span>
           </div>
 
           <p className={styles.description}>{product.description}</p>
 
-          {packSizesOf(product).length > 1 && (
-            <PackPicker
-              sizes={packSizesOf(product)}
-              value={pack}
-              onChange={setPack}
-              productName={product.name}
-              className={styles.packPicker}
-            />
-          )}
-
-          <button className={styles.addBtn} onClick={handleAdd}>
-            <Plus size={18} strokeWidth={3} />
-            Adicionar à sacola
-          </button>
+          <div className={styles.actions}>
+            <QuantityStepper product={product} className={styles.stepper} />
+            <button className={styles.addBtn} onClick={handleMainAction}>
+              {inCart ? <ShoppingBag size={18} strokeWidth={2.4} /> : <Plus size={18} strokeWidth={3} />}
+              {inCart ? 'Ver pedido' : `Adicionar ${pack} un.`}
+            </button>
+          </div>
         </div>
       </div>
     </div>

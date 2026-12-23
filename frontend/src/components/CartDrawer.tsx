@@ -1,19 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Plus, Minus, Trash2, ShoppingBag, Bike, Store, MessageCircle } from 'lucide-react';
-import { cartItemKey, cartItemTotal, useCart } from '../context/CartContext';
-import { packPrice } from '../data/products';
+import { X, Trash2, ShoppingBag, Bike, Store, MessageCircle } from 'lucide-react';
+import { useCart } from '../context/CartContext';
+import { MIN_ORDER_UNITS, formatPrice } from '../data/pricing';
 import { OrderFormState } from '../types';
+import { QuantityStepper } from './QuantityStepper';
 import { trapTab } from './trapTab';
 import styles from './CartDrawer.module.css';
 
 export const CartDrawer: React.FC = () => {
   const {
     items,
-    totalItems,
+    totalUnits,
+    tierTotals,
     subtotal,
     isDrawerOpen,
     closeDrawer,
-    updateQuantity,
     removeFromCart,
     clearCart,
     sendOrderViaWhatsApp
@@ -33,8 +34,7 @@ export const CartDrawer: React.FC = () => {
     notes: ''
   });
 
-  const formatPrice = (val: number) =>
-    val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const missingUnits = MIN_ORDER_UNITS - totalUnits;
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,9 +86,9 @@ export const CartDrawer: React.FC = () => {
           <div className={styles.headerTitleWrap}>
             <ShoppingBag size={20} color="var(--accent-gold)" />
             <h2 className={styles.drawerTitle}>Sua Sacola Jack</h2>
-            {totalItems > 0 && (
+            {totalUnits > 0 && (
               <span className={styles.itemCountBadge}>
-                {totalItems} {totalItems === 1 ? 'pacote' : 'pacotes'}
+                {totalUnits} un.
               </span>
             )}
           </div>
@@ -122,57 +122,26 @@ export const CartDrawer: React.FC = () => {
           ) : (
             <>
               {/* Items List */}
-              {items.map(item => {
-                const key = cartItemKey(item);
-                return (
-                <div key={key} className={styles.cartItem}>
-                  <img
-                    src={item.product.image}
-                    alt={item.product.name}
-                    className={styles.itemThumb}
-                  />
+              {items.map(({ product }) => (
+                <div key={product.id} className={styles.cartItem}>
+                  <img src={product.image} alt="" className={styles.itemThumb} />
 
                   <div className={styles.itemInfo}>
-                    <h4 className={styles.itemName}>{item.product.name}</h4>
-                    <span className={styles.itemUnitPrice}>
-                      Pacote de {item.packSize} un. · {formatPrice(packPrice(item.product, item.packSize))}
-                    </span>
+                    <h4 className={styles.itemName}>{product.name}</h4>
+                    <span className={styles.itemCategory}>{product.categoryLabel}</span>
                   </div>
 
-                  <div className={styles.quantityControls}>
-                    <button
-                      onClick={() => updateQuantity(key, item.quantity - 1)}
-                      className={styles.qtyBtn}
-                      aria-label={`Diminuir pacotes de ${item.product.name}`}
-                    >
-                      <Minus size={14} />
-                    </button>
-                    <span key={`${key}-${item.quantity}`} className={styles.qtyNumber}>
-                      {item.quantity}
-                    </span>
-                    <button
-                      onClick={() => updateQuantity(key, item.quantity + 1)}
-                      className={styles.qtyBtn}
-                      aria-label={`Aumentar pacotes de ${item.product.name}`}
-                    >
-                      <Plus size={14} />
-                    </button>
-                  </div>
-
-                  <span className={styles.itemTotal}>
-                    {formatPrice(cartItemTotal(item))}
-                  </span>
+                  <QuantityStepper product={product} className={styles.quantityControls} />
 
                   <button
-                    onClick={() => removeFromCart(key)}
+                    onClick={() => removeFromCart(product)}
                     className={styles.deleteBtn}
-                    aria-label={`Remover ${item.product.name}, pacote de ${item.packSize}`}
+                    aria-label={`Remover ${product.name}`}
                   >
                     <Trash2 size={16} />
                   </button>
                 </div>
-                );
-              })}
+              ))}
 
               {/* Order Details Form */}
               <form id="orderForm" onSubmit={handleSubmitOrder} className={styles.orderForm}>
@@ -246,15 +215,33 @@ export const CartDrawer: React.FC = () => {
         {/* Drawer Footer */}
         {items.length > 0 && (
           <div className={styles.drawerFooter}>
+            <div className={styles.tierRows}>
+              {tierTotals.map(tier => (
+                <div key={tier.id} className={styles.tierRow}>
+                  <span>
+                    {tier.label} ({tier.units} un.)
+                  </span>
+                  <span>{formatPrice(tier.price)}</span>
+                </div>
+              ))}
+            </div>
+
             <div className={styles.subtotalRow}>
               <span className={styles.subtotalLabel}>Subtotal</span>
               <span className={styles.subtotalAmount}>{formatPrice(subtotal)}</span>
             </div>
 
+            {missingUnits > 0 && (
+              <p className={styles.minimumNote} role="status">
+                Pedido mínimo de {MIN_ORDER_UNITS} unidades. Faltam {missingUnits}.
+              </p>
+            )}
+
             <button
               type="submit"
               form="orderForm"
               className={`btn ${styles.checkoutBtn}`}
+              disabled={missingUnits > 0}
             >
               <MessageCircle size={20} />
               <span>Pedir pelo WhatsApp</span>

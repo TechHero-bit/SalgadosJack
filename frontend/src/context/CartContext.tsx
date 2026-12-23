@@ -1,14 +1,27 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, CartItem, OrderFormState, PackSize } from '../types';
-import { PRODUCTS, isPackSize, packPrice, packSizesOf } from '../data/products';
+import { Product, CartItem, OrderFormState, PriceTier } from '../types';
+import { PRODUCTS } from '../data/products';
+import { MIN_ORDER_UNITS, TIERS, formatPrice, tierPrice } from '../data/pricing';
+
+interface TierTotal {
+  id: PriceTier;
+  label: string;
+  units: number;
+  price: number;
+}
 
 interface CartContextType {
+  /** Na ordem do cardápio. */
   items: CartItem[];
-  addToCart: (product: Product, packSize: PackSize, quantity?: number) => void;
-  removeFromCart: (itemKey: string) => void;
-  updateQuantity: (itemKey: string, quantity: number) => void;
+  quantityOf: (product: Product) => number;
+  setQuantity: (product: Product, quantity: number) => void;
+  /** Soma unidades e abre a sacola. */
+  addToCart: (product: Product, units: number) => void;
+  removeFromCart: (product: Product) => void;
   clearCart: () => void;
-  totalItems: number;
+  totalUnits: number;
+  /** Só as categorias que têm itens. */
+  tierTotals: TierTotal[];
   subtotal: number;
   isDrawerOpen: boolean;
   openDrawer: () => void;
@@ -19,89 +32,74 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-// v2: itens com pacote (25/50/100). Sacolas antigas (v1) são descartadas.
-const CART_STORAGE_KEY = 'salgados_jack_cart_v2';
+// v3: unidades por sabor ({ id: unidades }). Sacolas antigas (v1 e v2) são descartadas.
+const CART_STORAGE_KEY = 'salgados_jack_cart_v3';
+const MAX_UNITS = 5000;
 
-/** Um item da sacola é o produto num tamanho de pacote. */
-export const cartItemKey = (item: Pick<CartItem, 'product' | 'packSize'>) =>
-  `${item.product.id}:${item.packSize}`;
+type Quantities = Record<string, number>;
 
-export const cartItemTotal = (item: CartItem) =>
-  packPrice(item.product, item.packSize) * item.quantity;
+const normalizeQuantity = (product: Product, quantity: number): number => {
+  const units = Math.min(MAX_UNITS, Math.max(0, Math.floor(quantity) || 0));
+  return product.soldBy ? Math.ceil(units / product.soldBy) * product.soldBy : units;
+};
 
-// Relê a sacola salva usando o cardápio atual, para que preços antigos não voltem.
-const loadSavedItems = (): CartItem[] => {
+// Relê a sacola salva usando o cardápio atual: produto que saiu do cardápio não volta.
+const loadSavedQuantities = (): Quantities => {
   try {
-    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
-    if (!Array.isArray(saved)) return [];
-    return saved.flatMap((entry): CartItem[] => {
-      const product = PRODUCTS.find(p => p.id === entry?.product?.id);
-      const quantity = Number(entry?.quantity);
-      if (
-        !product ||
-        !isPackSize(entry.packSize) ||
-        !packSizesOf(product).includes(entry.packSize) ||
-        !Number.isInteger(quantity) ||
-        quantity < 1
-      ) {
-        return [];
-      }
-      return [{ product, packSize: entry.packSize, quantity }];
-    });
+    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '{}');
+    return Object.fromEntries(
+      PRODUCTS.map(p => [p.id, normalizeQuantity(p, Number(saved?.[p.id]))]).filter(([, n]) => n)
+    );
   } catch {
-    return [];
+    return {};
   }
 };
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>(loadSavedItems);
+  const [quantities, setQuantities] = useState<Quantities>(loadSavedQuantities);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(quantities));
     } catch {
       // Ignore storage errors
     }
-  }, [items]);
+  }, [quantities]);
 
-  const addToCart = (product: Product, packSize: PackSize, quantity: number = 1) => {
-    const key = cartItemKey({ product, packSize });
-    setItems(current => {
-      const existing = current.find(item => cartItemKey(item) === key);
-      if (existing) {
-        return current.map(item =>
-          cartItemKey(item) === key ? { ...item, quantity: item.quantity + quantity } : item
-        );
-      }
-      return [...current, { product, packSize, quantity }];
-    });
-    // Give tactile feedback by opening drawer or showing toast
+  const quantityOf = (product: Product) => quantities[product.id] ?? 0;
+
+  const setQuantity = (product: Product, quantity: number) => {
+    setQuantities(current => ({ ...current, [product.id]: normalizeQuantity(product, quantity) }));
+  };
+
+  const addToCart = (product: Product, units: number) => {
+    setQuantities(current => ({
+      ...current,
+      [product.id]: normalizeQuantity(product, (current[product.id] ?? 0) + units)
+    }));
     setIsDrawerOpen(true);
   };
 
-  const removeFromCart = (itemKey: string) => {
-    setItems(current => current.filter(item => cartItemKey(item) !== itemKey));
-  };
+  const removeFromCart = (product: Product) => setQuantity(product, 0);
 
-  const updateQuantity = (itemKey: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(itemKey);
-      return;
-    }
-    setItems(current =>
-      current.map(item => (cartItemKey(item) === itemKey ? { ...item, quantity } : item))
-    );
-  };
+  const clearCart = () => setQuantities({});
 
-  const clearCart = () => {
-    setItems([]);
-  };
+  const items = PRODUCTS.map(product => ({ product, quantity: quantityOf(product) })).filter(
+    item => item.quantity > 0
+  );
 
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const tierTotals = TIERS.map(({ id, label }) => {
+    const units = items
+      .filter(item => item.product.priceTier === id)
+      .reduce((sum, item) => sum + item.quantity, 0);
+    return { id, label, units, price: tierPrice(id, units) };
+  }).filter(tier => tier.units > 0);
 
-  const subtotal = items.reduce((sum, item) => sum + cartItemTotal(item), 0);
+  const totalUnits = tierTotals.reduce((sum, tier) => sum + tier.units, 0);
+
+  const subtotal = tierTotals.reduce((sum, tier) => sum + tier.price, 0);
 
   const openDrawer = () => setIsDrawerOpen(true);
   const closeDrawer = () => setIsDrawerOpen(false);
@@ -111,19 +109,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     formState: OrderFormState,
     whatsappNumber: string = '5521977907589'
   ) => {
-    if (items.length === 0) return;
+    if (totalUnits < MIN_ORDER_UNITS) return;
 
-    const formattedCurrency = (val: number) =>
-      val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-    const itemsSummary = items
-      .map(
-        item =>
-          `• ${item.quantity}x *${item.product.name}* (pacote de ${item.packSize} un.) — ${formattedCurrency(
-            cartItemTotal(item)
-          )}`
+    const itemsSummary = tierTotals
+      .map(tier =>
+        [
+          `*${tier.label}* (${tier.units} un.) — ${formatPrice(tier.price)}`,
+          ...items
+            .filter(item => item.product.priceTier === tier.id)
+            .map(item => `• ${item.quantity} un. de ${item.product.name}`)
+        ].join('\n')
       )
-      .join('\n');
+      .join('\n\n');
 
     const deliveryText =
       formState.deliveryType === 'delivery'
@@ -145,7 +142,7 @@ ${deliveryText}${notesText}
 ${itemsSummary}
 
 ----------------------------------------
-💰 *TOTAL: ${formattedCurrency(subtotal)}*
+💰 *TOTAL: ${formatPrice(subtotal)}*
 
 _Pedido gerado pelo site oficial Salgados Jack_`;
 
@@ -158,11 +155,13 @@ _Pedido gerado pelo site oficial Salgados Jack_`;
     <CartContext.Provider
       value={{
         items,
+        quantityOf,
+        setQuantity,
         addToCart,
         removeFromCart,
-        updateQuantity,
         clearCart,
-        totalItems,
+        totalUnits,
+        tierTotals,
         subtotal,
         isDrawerOpen,
         openDrawer,

@@ -345,9 +345,16 @@
   overflow: hidden;
 }
 
-.packPicker {
+.actions {
+  display: flex;
+  flex-wrap: wrap; /* player estreito (celular deitado): o botão desce */
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.stepper {
   pointer-events: auto;
-  margin-bottom: 0.75rem;
+  flex: none;
   background: rgba(0, 0, 0, 0.45);
   border-color: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(6px);
@@ -359,7 +366,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  width: 100%;
+  flex: 1 1 9rem;
   padding: 0.9rem 1rem;
   border-radius: var(--radius-full);
   background: var(--accent-gold);

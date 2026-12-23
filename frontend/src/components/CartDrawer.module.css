@@ -139,29 +139,20 @@
 }
 
 /* Item Card */
-/* duas linhas: nome e lixeira em cima, quantidade e total embaixo.
+/* duas linhas: nome e lixeira em cima, quantidade embaixo.
    Numa linha só, os controles ocupavam tudo e o nome sumia no celular. */
 .cartItem {
   display: grid;
-  grid-template-columns: 54px auto minmax(0, 1fr) auto;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
   grid-template-areas:
-    'thumb info info  delete'
-    'thumb qty  total total';
+    'thumb info delete'
+    'thumb qty  qty';
   align-items: center;
   gap: 0.6rem 0.85rem;
   background: var(--bg-surface-2);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 0.85rem 1rem;
-}
-
-/* celular bem estreito: a quantidade vai para baixo da foto e sobra espaço para o total */
-@media (max-width: 360px) {
-  .cartItem {
-    grid-template-areas:
-      'thumb info info  delete'
-      'qty   qty  total total';
-  }
 }
 
 .drawerOpen .cartItem {
@@ -205,72 +196,16 @@
   color: var(--text-primary);
 }
 
-.itemUnitPrice {
+.itemCategory {
   display: block;
   font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   margin-top: 0.15rem;
 }
 
 .quantityControls {
   grid-area: qty;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  background: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  padding: 0.125rem;
-}
-
-.qtyBtn {
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  transition:
-    transform var(--transition-fast),
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.qtyBtn:hover {
-  background: rgb(var(--tint-rgb) / 0.1);
-  color: var(--text-primary);
-}
-
-.qtyBtn:active {
-  transform: scale(0.82);
-}
-
-.qtyNumber {
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  min-width: 18px;
-  text-align: center;
-  animation: quantityTick 240ms var(--ease-emphasized);
-}
-
-@keyframes quantityTick {
-  0% { opacity: 0; transform: translateY(5px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.itemTotal {
-  grid-area: total;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-  color: var(--gold-text-strong);
-  text-align: right;
+  justify-self: start;
 }
 
 .deleteBtn {
@@ -280,7 +215,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  /* a área de toque passa do ícone sem desalinhar a lixeira do total */
+  /* a área de toque passa do ícone sem afastar a lixeira da borda */
   margin: -0.5rem -0.6rem 0 0;
   color: var(--text-muted);
   transition: color var(--transition-fast);
@@ -444,6 +379,28 @@
   transition-delay: 190ms;
 }
 
+.tierRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tierRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.minimumNote {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gold-text-strong);
+}
+
 .subtotalRow {
   display: flex;
   align-items: center;
@@ -476,6 +433,11 @@
   border-radius: var(--radius-full);
 }
 
+.checkoutBtn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
 .checkoutBtn:hover {
   background: #22c55e;
   transform: translateY(-2px);
@@ -496,4 +458,16 @@
 
 .clearCartBtn:hover {
   color: var(--crimson-text);
+}
+
+/* tela baixa (celular deitado): a sacola rola inteira, senão o rodapé espreme o formulário */
+@media (max-height: 560px) {
+  .drawer {
+    overflow-y: auto;
+  }
+
+  .drawerBody {
+    flex: none;
+    overflow: visible;
+  }
 }
